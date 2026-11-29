@@ -41,3 +41,29 @@ With the Hilbert–Schmidt projector none of this holds: `|Tr(Ẽρ O)|` up to 4
 ## Not shown
 - Tangency at a boundary: every state here is strictly interior, so `B_c = X_c X_c⁺ B_c` is trivially satisfied.
 - Any affordable evaluation of `λ_{k+1}^{ME}`; accuracy of the poles; pure states (`K → ∞`).
+
+## Condition ledger: maximum-entropy closures against the earlier ones (2026-11-29)
+
+Definitions. **ME**: `γ_3` of the state maximising `S(ρ)` subject to the given `γ_1, γ_2` (`ρ = e^{−K}/Z`, `K` two-body;
+equivalently the state closest in relative entropy to the maximally mixed state). **ME-incoherent** (working
+definition, to be confirmed): `γ_3` of the state matching `γ_1, γ_2` that is closest in relative entropy to the set of
+states diagonal in the eigenbasis of `H`; form `ρ = e^{−(K + D)}/Z` with `K` two-body and `D` any operator commuting with `H`.
+Status tags: V = verified numerically, A = analytic argument only, ? = not tested.
+
+| Condition | F0+P (λ3 = 0) | current multiplier | (X,Φ)+T | rank 3 (λ4 = 0) | ME | ME-incoherent |
+|---|---|---|---|---|---|---|
+| Positivity, mixed row | fails slowly (D −1e-3 by 69 a.u.) V | holds V | fails (D3 at 1 a.u., pair cones at 11) V | held 200 a.u. (4e-3) V | by construction, all cones, all ranks; A, rate-level V | by construction A |
+| Positivity, pure row | fails (−5e-2) V | holds V | fails V | fails (diverges 106 a.u.) V | singular limit (K → ∞) | defined; ? |
+| Contraction / f-sum rule M_1 | exact with P V | exact only for slaved start V | exact V | off 1e-3 without P V | exact (one state) A, V | exact A |
+| Energy conserved | drift 2e-4 V | no (+0.13 Ha pure, 1e-3 mixed) V | yes V | drift 1.5e-3 V | yes V | yes A |
+| Time reversal | yes V | no V | yes V | yes V | yes A | yes A |
+| Entropy / spectrum of ρ | not defined | not defined | not defined | not defined | entropy conserved V | ? |
+| Gibbs state is a fixed point | no (static rate 0.027) V | no | no (0.018) V | no | yes, exactly A | yes A |
+| Every stationary state is a fixed point | no | no | no | no | only if its K is two-body | yes A |
+| No growing modes at Gibbs | 16 modes, 0.002/a.u. V | ? | 271 modes, 0.098/a.u. V | ? (overdamped with bath) | yes (Mori, Kubo–Mori metric) A | ? |
+| M_3 at Gibbs | 1.3e-2 V | 4.9e-3, R_4 broken V | 2.9e-4 V | 3.8e-4 with P V | exact A | ? |
+| Extensivity | F0 yes; min-norm P no V | no | no V | yes without P | yes A | expected, unproven |
+| Lipschitz | yes | yes (softplus) | yes V | yes | interior yes; κ diverges at cone boundary | same |
+| Order-general | — | — | no small closed space V | — | yes; rank 1 = mean field V | yes A |
+| Cost | M^6 | M^6 | M^8 V | M^8 V | exact: exponential; leading order est. M^6–M^7, underived | needs eigenbasis of H: exponential, no cheap route known |
+| Poles vs FCI (Gibbs, 200 a.u. cosine) | 0.48 V | wrong (thermal runs) V | none (diverges) V | 0.85 V | ? | ? |
