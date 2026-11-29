@@ -1,0 +1,23 @@
+rank-3 contraction map (784, 3136), rank 784, built in 14s
+=== (1) sum rules: relative error for odd n, absolute R_n for even n (exact 0)
+  ground (pure)          F0+P                     R1 3.41e-07  R2 [-5.9e-07]  R3 9.79e-03
+  ground (pure)          current (slaved start)   R1 3.37e-07  R2 [-4.2e-06]  R3 1.15e+00
+  ground (pure)          TR                       R1 3.43e-07  R2 [+1.9e-07]  R3 8.35e-03
+  Gibbs kT=0.5 (mixed)   F0+P                     R1 6.13e-07  R2 [-2.6e-09]  R3 1.30e-02  R4 [-1.5e-05]  R5 2.11e-02
+  Gibbs kT=0.5 (mixed)   current (slaved start)   R1 6.13e-07  R2 [-1.6e-09]  R3 4.85e-03  R4 [-1.6e-02]  R5 3.44e-02
+  Gibbs kT=0.5 (mixed)   TR                       R1 6.13e-07  R2 [-2.6e-09]  R3 1.30e-02  R4 [-1.5e-05]  R5 2.11e-02
+
+=== (2) 50 a.u. from kicked (0.3) states, RK4 dt = 0.01
+  ground (pure): exact clearance (unkicked) min eig D/Q/G 2.1e-07 3.1e-07 4.6e-18
+    F0+P                     min eig D/Q/G over run -4.47e-02 -4.72e-02 -5.80e-02 | dipole rms err 0.0783 (exact osc 0.1074) | E drift -3.2e-04 | max|p or delta| 0.00e+00 | 165s
+    current (slaved start)   min eig D/Q/G over run +2.11e-07 +3.09e-07 -6.17e-17 | dipole rms err 0.0427 (exact osc 0.1074) | E drift +1.3e-01 | max|p or delta| 3.70e-01 | 495s
+    TR                       min eig D/Q/G over run -3.88e-05 -2.01e-05 -4.72e-05 | dipole rms err 0.1017 (exact osc 0.1074) | E drift +9.4e-01 | max|p or delta| 1.32e-01 | 302s
+  Gibbs kT=0.5 (mixed): exact clearance (unkicked) min eig D/Q/G 1.0e-02 1.8e-02 3.5e-02
+    F0+P                     min eig D/Q/G over run +2.14e-03 +9.86e-03 +2.72e-02 | dipole rms err 0.1998 (exact osc 0.1610) | E drift +5.9e-05 | max|p or delta| 0.00e+00 | 126s
+    current (slaved start)   min eig D/Q/G over run +3.86e-03 +1.04e-02 +2.88e-02 | dipole rms err 0.1902 (exact osc 0.1610) | E drift +1.3e-03 | max|p or delta| 1.54e-02 | 616s
+    TR                       min eig D/Q/G over run +2.14e-03 +9.86e-03 +2.72e-02 | dipole rms err 0.1998 (exact osc 0.1610) | E drift +5.9e-05 | max|p or delta| 0.00e+00 | 266s
+
+=== (3) reversibility: 10 a.u. forward, Theta, 10 a.u., Theta; |X_back - X_0| / |X_0|  (RK4 dt = 0.002)
+  F0+P                     7.24e-15   (min cone eig at t = 10: -1.57e-02)
+  current (slaved start)   7.62e-02   (min cone eig at t = 10: +3.89e-03)
+  TR                       5.75e-03   (min cone eig at t = 10: +1.21e-04)

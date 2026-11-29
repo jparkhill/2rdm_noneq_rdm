@@ -141,3 +141,46 @@ the short window gives 1.1–1.2.
 (the ground state sits on the cone boundaries), so short-time response from a pure state is dominated by the
 penalty, not the physics. In the mixed state the penalty is inert and the multiplier's relaxation is the only
 departure from the λ_3 = 0 + contraction-projection flow.
+
+## 6. A time-reversal-invariant multiplier (`tools/tr_multiplier.py`, 2026-11-29)
+
+**Parity rule.** Θ: `X → X*`, `t → −t` (h, V, μ real). `F0(X*) = −F0(X)*` (odd). For an extended state `(X, p)`
+with `Θp = −p*`, the flow `X' = A(X) + p`, `p' = B(X)` is reversible iff `A` is odd (built linearly from the rate)
+and `B` is even (e.g. a potential gradient). The current multiplier fails twice: the friction `−δ/τ` and the
+relaxation of `δ` toward the odd `δ_hard(X)` are both wrong-parity.
+
+**TR multiplier.** `X' = F0(X) + δ_hard(X) + p`, `p' = −f_⊥(X)/m`, `p(0) = 0`, `m = 0.5`. `δ_hard` (odd, min-norm
+contraction fix) is algebraic; `f_⊥` is the contraction-free part of `∇φ`, `φ = (κ/2) Σ_{P∈D,Q,G} Σ_i min(x_i(P),0)²`,
+`κ = 1e4`, `x_i(P)` the eigenvalues of `P`. One-sided: zero force while every eigenvalue is ≥ 0. No friction.
+
+**Sum rules** (same protocol as section 5): identical to F0+P (no positivity term) — ground `R_1` 3.4e-7,
+`R_2` 2e-7, `R_3` 8.4e-3 (current: 1.15); Gibbs identical to F0+P to all digits (`R_4` −1.5e-5; current −1.6e-2).
+
+**Propagation, 50 a.u. from the 0.3-kicked state, RK4 dt = 0.01** (dipole rms error vs exact; exact oscillation rms
+0.107 ground, 0.161 Gibbs):
+
+| | min eig D/Q/G over run | dipole rms err | E drift (Ha) | max \|p\| or \|δ\| |
+|---|---|---|---|---|
+| ground (exact clearance 2e-7/3e-7/5e-18) F0+P | −4.5e-2 / −4.7e-2 / −5.8e-2 | 0.078 | −3e-4 | 0 |
+| ground, current (slaved start) | +2e-7 / +3e-7 / −6e-17 | 0.043 | +0.13 | 0.37 |
+| ground, TR | −3.9e-5 / −2.0e-5 / −4.7e-5 | 0.102 | **+0.94** | 0.13 |
+| Gibbs (exact clearance 1.0e-2/1.8e-2/3.5e-2) F0+P | +2.1e-3 / +9.9e-3 / +2.7e-2 | 0.200 | +6e-5 | 0 |
+| Gibbs, current | +3.9e-3 / +1.0e-2 / +2.9e-2 | 0.190 | +1.3e-3 | 1.5e-2 |
+| Gibbs, TR | identical to F0+P (barrier never active) | 0.200 | +6e-5 | 0 |
+
+**Energy drift diagnosed** (`tools/tr_multiplier_energy.py`, `results/tr_multiplier_energy_H4.log`): the barrier
+acts only for t < 7 a.u.; afterwards force = 0, `|p|` stays at 0.136, every eigenvalue moves into the interior
+(1e-2 by t = 50), and E rises linearly at 0.020 Ha/a.u. A frictionless momentum added to a first-order flow has no
+restoring force in the cone interior, so the impulse persists as a constant drift. Reversible but not conservative.
+
+**Reversibility** (10 a.u. forward, Θ, 10 a.u., Θ; ground; `|X_back − X_0|/|X_0|`): F0+P 7e-15, current 7.6e-2,
+TR 5.8e-3 at dt = 0.002. Repeat (`results/tr_multiplier_revdt_H4.log`): 8.0e-3 at dt = 0.004, 6.8e-3 at dt = 0.002.
+Not RK4 truncation (that would fall 16× per halving); dt-independent and not reproducible run to run, so consistent
+with round-off amplified by the stiff barrier bounces (ω = sqrt(κ/m) = 141) — a sensitivity, not a parity defect. Not
+proven.
+
+**Readings.** (i) Restoring time-reversal parity removes the multiplier's damage to the sum rules exactly.
+(ii) At the mixed state no multiplier variant matters: the cone is never reached and the dipole error (0.19–0.20)
+exceeds the exact signal (0.16). The spectral error there is the λ_3 = 0 closure itself. (iii) A momentum-type
+positivity variable is the wrong reversible construction: it trades positivity for unbounded energy drift. A
+reversible positivity term must be first order, odd, and make the field tangent to the cone boundary.
