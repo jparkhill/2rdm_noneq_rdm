@@ -68,9 +68,10 @@ n2v, n3v = P2.nv, P3.nv
 _blocks = [C3m]; BSCALE = [1.0]; _n0 = np.linalg.norm(C3m, 2)
 for _j in range(1, LEVELS):
     _b = _blocks[-1] / BSCALE[-1] @ D3m; BSCALE.append(_n0 / np.linalg.norm(_b, 2)); _blocks.append(_b * BSCALE[-1])
-Bm = np.vstack(_blocks); _s = np.linalg.svd(Bm, compute_uv=False); RANK_B = int((_s > 1e-8 * _s[0]).sum())
+RCOND = float(os.environ.get("VIS_RCOND", "1e-8"))      # singular values of B below RCOND x largest are dropped in the lift (fixed)
+Bm = np.vstack(_blocks); _s = np.linalg.svd(Bm, compute_uv=False); RANK_B = int((_s > RCOND * _s[0]).sum())
 RANK_C3 = int(np.linalg.matrix_rank(C3m, 1e-8))
-LIFT = torch.as_tensor(np.linalg.pinv(Bm, rcond=1e-8), dtype=torch.float64, device=dev)      # (3136, 784 L): B^+
+LIFT = torch.as_tensor(np.linalg.pinv(Bm, rcond=RCOND), dtype=torch.float64, device=dev)      # (3136, 784 L): B^+
 Bt = torch.as_tensor(Bm, dtype=torch.float64, device=dev)
 print("visible map: %d level(s), B %s, rank %d (rank C_3 = %d, dim gamma_3 = %d), smallest kept singular value %.2e / largest %.2e; built in %.0fs"
       % (LEVELS, Bm.shape, RANK_B, RANK_C3, n3v, _s[RANK_B - 1], _s[0], time.time() - _t0), flush=True)

@@ -20,7 +20,9 @@ def L(tag):
 INK, MUTED = "#222222", "#6b6b6b"
 SERIES = [("exact", "exact FCI", INK), ("F0P", "F0+P (rank 2, λ3=0)", "#257de0"), ("rank3", "rank 3 (λ4=0)", "#f47230"),
           ("vis_L1", "(X,Φ)+T, L=1 [new EOM]", "#00b894"), ("vis_L2", "(X,Φ)+T, L=2", "#f2a600"), ("vis_L3", "(X,Φ)+T, L=3", "#ee7fac")]
-EXTRA = [("visnoT_L1", "(X,Φ) L=1, no T [ablation]"), ("f0HT", "F0+δ_H+T, no Φ [ablation]"), ("vis_L1_hid", "(X,Φ)+T L=1 + frozen hidden λ3(0) [diagnostic]")]
+EXTRA = [("visnoT_L1", "(X,Φ) L=1, no T [ablation]"), ("f0HT", "F0+δ_H+T, no Φ [ablation]"), ("vis_L1_hid", "(X,Φ)+T L=1 + frozen hidden λ3(0) [diagnostic]"),
+         ("vis_L1_rc03", "(X,Φ)+T L=1, lift rcond 0.03 [variant]"), ("vis_L3_rc03", "(X,Φ)+T L=3, lift rcond 0.03 [variant]")]
+EXTRA_COL = {"vis_L3_rc03": "#6a4ce2"}
 def spectrum(t, mu, tmax=200.0):
     k = t <= tmax + 1e-9; t, mu = t[k], mu[k]; w = np.hanning(len(mu)); x = (mu - mu.mean()) * w; n = 8 * len(mu)
     return 2 * np.pi * np.fft.rfftfreq(n, t[1] - t[0]), np.abs(np.fft.rfft(x, n)) * 2 / w.sum()
@@ -69,17 +71,21 @@ for st in ("Gibbs", "ground"):
     ex = L("%s_exact" % st)
     if ex is None: continue
     om, aex = spectrum(ex["t_s"], ex["mu"]); spec[st] = {"exact": (om, aex)}
+    om1, aex1 = spectrum(ex["t_s"], ex["mu"], 100.0); spec100 = globals().setdefault("spec100", {}); spec100[st] = {"exact": (om1, aex1)}
     exmins = ex["mins"].min(axis=0)
-    summ[st] = {"exact": dict(label="exact FCI", status="ok", t_end=float(ex["t_s"][-1]), peaks=peaks(om, aex), cos=1.0, mins=exmins.tolist(), tr1=float(np.abs(ex["tr1"]).max()), tr2=float(np.abs(ex["tr2"]).max()), dE=float(np.abs(ex["E"] - ex["E"][0]).max()),
-                              osc=[float(ex["mu"][(ex["t_s"] >= a) & (ex["t_s"] <= b)].std()) for a, b in ((0, 25), (25, 50), (100, 200))])}
+    summ[st] = {"exact": dict(label="exact FCI", status="ok", t_end=float(ex["t_s"][-1]), peaks=peaks(om, aex), cos=1.0, cos100=1.0, peaks100=peaks(om1, aex1), mins=exmins.tolist(), tr1=float(np.abs(ex["tr1"]).max()), tr2=float(np.abs(ex["tr2"]).max()), dE=float(np.abs(ex["E"] - ex["E"][0]).max()),
+                              osc=[float(ex["mu"][(ex["t_s"] >= a) & (ex["t_s"] <= b)].std()) for a, b in ((0, 25), (25, 50), (100, 200), (0, 5))])}
     for key, lab in [(k, l) for k, l, c in SERIES[1:]] + EXTRA:
         z = L("%s_%s" % (st, key))
         if z is None: continue
         n = len(z["mu"]); t = z["t_s"]; tend = float(t[-1]); d = dict(label=lab, status=str(z["status"]), t_end=tend, dt=float(z["dt"]))
-        d["rms"] = [float(np.sqrt(np.mean((z["mu"][(t >= a) & (t <= b)] - ex["mu"][:n][(t >= a) & (t <= b)]) ** 2))) if tend >= b - 1e-6 and np.isfinite(z["mu"]).all() else None for a, b in ((0, 25), (25, 50), (100, 200))]
+        d["rms"] = [float(np.sqrt(np.mean((z["mu"][(t >= a) & (t <= b)] - ex["mu"][:n][(t >= a) & (t <= b)]) ** 2))) if tend >= b - 1e-6 and np.isfinite(z["mu"]).all() else None for a, b in ((0, 25), (25, 50), (100, 200), (0, 5))]
         if tend >= 200 - 1e-6 and np.isfinite(z["mu"]).all():
             o2, a2 = spectrum(t, z["mu"]); d["cos"] = cosine(om, aex, a2); d["peaks"] = peaks(o2, a2); spec[st][key] = (o2, a2)
         else: d["cos"] = None; d["peaks"] = []
+        if tend >= 100 - 1e-6 and np.isfinite(z["mu"][t <= 100]).all():
+            o3, a3 = spectrum(t, z["mu"], 100.0); d["cos100"] = cosine(om1, aex1, a3); d["peaks100"] = peaks(o3, a3); spec100[st][key] = (o3, a3)
+        else: d["cos100"] = None; d["peaks100"] = []
         fin = np.isfinite(z["mins"]).all(axis=1)
         d["mins"] = z["mins"][fin].min(axis=0).tolist(); d["tr1"] = float(np.nanmax(np.abs(z["tr1"]))); d["tr2"] = float(np.nanmax(np.abs(z["tr2"])))
         d["dE"] = float(np.nanmax(np.abs(z["E"] - z["E"][0]))); d["nphi_max"] = float(np.nanmax(z["nphi"]))
@@ -98,17 +104,19 @@ for st in summ:
     for key, d in summ[st].items():
         tv = theta_of(st, key); small = min(tv, key=float) if tv else None
         rows.append(dict(state=st, model=d["label"], status=d["status"] + ("" if d["t_end"] >= 199.9 else " (stopped at t=%.1f)" % d["t_end"]),
-                         rms1=f3(d["rms"][0]) if "rms" in d else 0.0, rms2=f3(d["rms"][1]) if "rms" in d else 0.0, rms3=f3(d["rms"][2]) if "rms" in d else 0.0,
-                         cos=f3(d["cos"]), tr1=f3(d["tr1"]), tr2=f3(d["tr2"]), minD=f3(d["mins"][0]), minQ=f3(d["mins"][1]), minG=f3(d["mins"][2]), dE=f3(d["dE"]),
+                         rms0=f3(d["rms"][3]) if "rms" in d else 0.0, rms1=f3(d["rms"][0]) if "rms" in d else 0.0, rms2=f3(d["rms"][1]) if "rms" in d else 0.0, rms3=f3(d["rms"][2]) if "rms" in d else 0.0,
+                         cos=f3(d["cos"]), cos100=f3(d.get("cos100")), tr1=f3(d["tr1"]), tr2=f3(d["tr2"]), minD=f3(d["mins"][0]), minQ=f3(d["mins"][1]), minG=f3(d["mins"][2]), dE=f3(d["dE"]),
                          t_exit=d.get("t_exit"), thX=f3(tv[small][0]) if tv else None, thPhi=f3(tv[small][1]) if tv else None,
-                         peaks="; ".join("%.3f (%.3f)" % p for p in d["peaks"])))
-    e = summ[st]["exact"]; rows.append(dict(state=st, model="exact oscillation rms in each window (scale for the rms errors)", status="", rms1=f3(e["osc"][0]), rms2=f3(e["osc"][1]), rms3=f3(e["osc"][2])))
+                         peaks="; ".join("%.3f (%.3f)" % p for p in d["peaks"]), peaks100="; ".join("%.3f (%.3f)" % p for p in d.get("peaks100", []))))
+    e = summ[st]["exact"]; rows.append(dict(state=st, model="exact oscillation rms in each window (scale for the rms errors)", status="", rms0=f3(e["osc"][3]), rms1=f3(e["osc"][0]), rms2=f3(e["osc"][1]), rms3=f3(e["osc"][2])))
 cols = [("state", "state", "", "Initial state before the kick exp(-i 0.3 μ_x): FCI Gibbs state kT=0.5 (mixed, primary) or FCI ground state (pure)."),
         ("model", "model", "", "Equation propagated. exact = FCI density matrix; F0+P = rank-2 λ3=0 flow with min-norm contraction correction; rank 3 = λ4=0 flow; (X,Φ)+T = new EOM with L Krylov levels and the tangent-flow term T; ablations as labelled."),
         ("status", "status", "", "ok = ran 200 a.u.; DIVERGED = |γ2| exceeded 10× its initial norm or became non-finite (time given)."),
+        ("rms0", "dipole rms err 0–5", "a.u.", "Root-mean-square of ⟨μ_x⟩_model(t) − ⟨μ_x⟩_exact(t) over the first 5 a.u. (added: the window in which the exact start still dominates)."),
         ("rms1", "dipole rms err 0–25", "a.u.", "Root-mean-square of ⟨μ_x⟩_model(t) − ⟨μ_x⟩_exact(t) over 0–25 a.u. (samples every 0.1 a.u.). Blank if the run ended before the window closed."),
         ("rms2", "dipole rms err 25–50", "a.u.", "Same over 25–50 a.u."), ("rms3", "dipole rms err 100–200", "a.u.", "Same over 100–200 a.u."),
         ("cos", "spectrum cosine", "", "Normalised inner product of the model and exact amplitude spectra over 0.1–1.5 Ha (200 a.u. Hann window, 8× zero padding). 1 = identical shape."),
+        ("cos100", "spectrum cosine, 100 a.u. window", "", "Same from the first 100 a.u. only (resolution 0.126 Ha), available for every run that reached t = 100; used where a model did not reach 200 a.u."),
         ("tr1", "max |Tr γ1 − N|", "", "Largest deviation of the 1-RDM trace from N=4 over the run."), ("tr2", "max |Tr γ2 − N(N−1)|", "", "Largest deviation of Σ_pv γ2[p,v,p,v] from 12 over the run."),
         ("minD", "min eig D", "", "Smallest eigenvalue over the run of D = γ2 on sorted pairs (28×28). Compare with the exact row (the exact clearance), not with zero."),
         ("minQ", "min eig Q", "", "Same for the two-hole matrix Q."), ("minG", "min eig G", "", "Same for the particle-hole matrix G (64×64)."),
@@ -116,7 +124,8 @@ cols = [("state", "state", "", "Initial state before the kick exp(-i 0.3 μ_x): 
         ("t_exit", "first t with eig < −1e-3", "a.u.", "First diagnostic time (every 0.5 a.u.) at which any of D, Q, G has an eigenvalue below −1e-3; blank = never."),
         ("thX", "Θ round-trip |ΔX|/|X|", "", "10 a.u. forward, Θ, 10 a.u., Θ: relative distance of X from its start, at the smaller of the two step sizes run."),
         ("thPhi", "Θ round-trip |Δφ|/|φ|", "", "Same for the visible vector φ (0 for models without φ)."),
-        ("peaks", "spectrum peaks: ω (amplitude)", "Ha (a.u.)", "Five largest local maxima of the amplitude spectrum in 0.2–1.5 Ha, frequency and amplitude.")]
+        ("peaks", "spectrum peaks, 200 a.u. window: ω (amplitude)", "Ha (a.u.)", "Five largest local maxima of the 200 a.u. amplitude spectrum in 0.2–1.5 Ha, frequency and amplitude; empty if the run did not reach 200 a.u."),
+        ("peaks100", "spectrum peaks, 100 a.u. window: ω (amplitude)", "Ha (a.u.)", "Same from the first 100 a.u.; empty if the run did not reach 100 a.u.")]
 tables.append(dict(title="200 a.u. kicked propagation summary (kick exp(-i 0.3 μ_x) on the FCI state; no bath)", columns=[dict(key=a, label=b, unit=c, definition=d) for a, b, c, d in cols], rows=rows,
                    notes="All spectra from the same bath-free FCI states with identical sampling, window and padding. Rank-2 flows RK4 dt as launched (0.01 or 0.02; both agree to the printed digits over 20 a.u.), rank 3 dt = 0.02 with symmetry projection. Θ round trips at dt = 0.01 and 0.005 (the smaller is shown; both are in the method section)."))
 # sum rules
@@ -132,7 +141,7 @@ for Lv in (1, 2, 3):
             if st == "ground" and proto == "long" and False: continue
             r = dict(state=st, protocol=proto, model=name)
             for n in range(1, 6):
-                if st == "ground" and n > 3: r["R%d" % n] = None
+                if (st == "ground" or proto == "short") and n > 3: r["R%d" % n] = None
                 else: r["R%d" % n] = f3(abs(R[n] - Rx[n]) / abs(Rx[n])) if n % 2 else f3(R[n])
             srows.append(r)
 tables.append(dict(title="Short-time sum rules R_n = dⁿr/dtⁿ(0) of the dipole linear response (tools/sumrules.py protocol)",
@@ -174,9 +183,11 @@ if exr:
 # ------------------------------------------------------------------ figures
 for st in summ:
     ex = L("%s_exact" % st); fig, ax = plt.subplots(3, 1, figsize=(11, 11), gridspec_kw=dict(height_ratios=[1, 1, 1.3]))
+    W = 200 if all(k in spec[st] for k in ("F0P", "rank3")) else 100; SP = spec[st] if W == 200 else spec100[st]; PK = "peaks" if W == 200 else "peaks100"; CK = "cos" if W == 200 else "cos100"
+    SER = SERIES + [(k, dict(EXTRA)[k], c) for k, c in EXTRA_COL.items() if k in summ[st]]
     best = [k for k, l, c in SERIES[1:] if k in summ[st]]
     for a, (t0, t1) in zip(ax[:2], ((0, 50), (100, 200))):
-        for key, lab, col in SERIES:
+        for key, lab, col in SER:
             z = ex if key == "exact" else L("%s_%s" % (st, key))
             if z is None: continue
             m = (z["t_s"] >= t0) & (z["t_s"] <= t1) & np.isfinite(z["mu"])
@@ -186,25 +197,25 @@ for st in summ:
         yl = ex["mu"][(ex["t_s"] >= t0) & (ex["t_s"] <= t1)]; a.set_ylim(yl.min() - 0.6 * np.ptp(yl), yl.max() + 0.6 * np.ptp(yl))
     ax[0].legend(ncol=3, fontsize=8.5, frameon=False, loc="upper right")
     a = ax[2]
-    for key, lab, col in SERIES:
-        if key not in spec[st]: continue
-        om, am = spec[st][key]; m = (om > 0.2) & (om < 1.2); a.plot(om[m], am[m], color=col, lw=2.2 if key == "exact" else 1.4, label=lab, zorder=5 if key == "exact" else 3)
-        for i, (w0, a0) in enumerate(summ[st][key]["peaks"][:3 if key != "exact" else 5]):
+    for key, lab, col in SER:
+        if key not in SP: continue
+        om, am = SP[key]; m = (om > 0.2) & (om < 1.2); a.plot(om[m], am[m], color=col, lw=2.2 if key == "exact" else 1.4, label=lab, zorder=5 if key == "exact" else 3)
+        for i, (w0, a0) in enumerate(summ[st][key][PK][:3 if key != "exact" else 5]):
             if key in ("exact", "F0P", "rank3", "vis_L1"): a.annotate("%.3f\n(%.3f)" % (w0, a0), (w0, a0), textcoords="offset points", xytext=(0, 4), ha="center", fontsize=6.5, color=INK if key == "exact" else MUTED)
             if key != "exact": a.plot([w0], [a0], "o", ms=4, color=col)
     a.set_xlim(0.2, 1.2); a.set_xlabel("frequency ω (Ha)"); a.set_ylabel("dipole amplitude (a.u.)"); a.grid(alpha=0.25, lw=0.5); a.legend(fontsize=8.5, frameon=False)
-    missing = [l for k, l, c in SERIES[1:] if k in summ[st] and k not in spec[st]]
-    if missing: a.text(0.01, 0.97, "no 200 a.u. spectrum (run diverged): " + "; ".join("%s at t=%.0f" % (summ[st][k]["label"], summ[st][k]["t_end"]) for k, l, c in SERIES[1:] if k in summ[st] and k not in spec[st]), transform=a.transAxes, fontsize=8, va="top", color=MUTED)
+    missing = [l for k, l, c in SER[1:] if k in summ[st] and k not in SP]
+    if missing: a.text(0.01, 0.97, "%d a.u. window. No spectrum (run diverged earlier): " % W + "; ".join("%s at t=%.0f" % (summ[st][k]["label"], summ[st][k]["t_end"]) for k, l, c in SER[1:] if k in summ[st] and k not in SP), transform=a.transAxes, fontsize=8, va="top", color=MUTED)
     v1 = summ[st].get("vis_L1"); f0 = summ[st].get("F0P"); r3_ = summ[st].get("rank3")
-    cs_ = lambda d: "n/a" if d is None or d.get("cos") is None else "%.2f" % d["cos"]
-    ttl = "%s: spectrum cosine vs exact — F0+P %s, rank 3 %s, new (X,Φ)+T L=1 %s" % ("Gibbs kT=0.5 (mixed)" if st == "Gibbs" else "Ground state (pure)", cs_(f0), cs_(r3_), cs_(v1) if v1 and v1.get("cos") is not None else "none (diverged at t=%.0f)" % v1["t_end"] if v1 else "n/a")
+    cs_ = lambda d: "n/a" if d is None or d.get(CK) is None else "%.2f" % d[CK]
+    ttl = "%s: spectrum cosine vs exact (%d a.u. window) — F0+P %s, rank 3 %s, new (X,Φ)+T L=1 %s" % ("Gibbs kT=0.5 (mixed)" if st == "Gibbs" else "Ground state (pure)", W, cs_(f0), cs_(r3_), cs_(v1) if v1 and v1.get(CK) is not None else "none (diverged at t=%.0f)" % v1["t_end"] if v1 else "n/a")
     fig.suptitle(ttl, fontsize=12); fig.tight_layout(rect=(0, 0, 1, 0.97)); p = "%s/dipole_spectrum_%s.png" % (OUT, st); fig.savefig(p, dpi=140); plt.close(fig)
     figures.append(dict(path=os.path.basename(p), title="Kicked dipole and spectrum, %s" % ("FCI Gibbs state kT=0.5 (primary, mixed row)" if st == "Gibbs" else "FCI ground state (pure row)"),
-        caption="Top and middle: ⟨μ_x⟩(t) after the wavefunction kick exp(-i 0.3 μ_x), 0–50 and 100–200 a.u.; black is exact FCI. A model curve stops where its run diverged; points more than 1.5 a.u. from exact are not drawn. Bottom: Hann-windowed amplitude spectra of the 200 a.u. records with the largest peaks annotated as frequency (amplitude); a model that did not reach 200 a.u. has no spectrum and is listed in the panel. A good closure overlies the black line in all three panels."))
+        caption="Top and middle: ⟨μ_x⟩(t) after the wavefunction kick exp(-i 0.3 μ_x), 0–50 and 100–200 a.u.; black is exact FCI. A model curve stops where its run diverged; points more than 1.5 a.u. from exact are not drawn. Bottom: Hann-windowed amplitude spectra of the first %d a.u. (the longest window both baselines reached)" % W + " with the largest peaks annotated as frequency (amplitude); a model that did not reach the end of that window has no spectrum and is listed in the panel. A good closure overlies the black line in all three panels."))
 # positivity / Phi-growth figure
 fig, axs = plt.subplots(2, 2, figsize=(11, 7), sharex=True)
 for j, st in enumerate(s for s in ("Gibbs", "ground") if s in summ):
-    for key, lab, col in SERIES:
+    for key, lab, col in SERIES + [(k, dict(EXTRA)[k], c) for k, c in EXTRA_COL.items()]:
         z = L("%s_%s" % (st, key))
         if z is None: continue
         axs[0, j].plot(z["t_d"], z["mins"].min(axis=1), color=col, lw=2 if key == "exact" else 1.3, label=lab)
