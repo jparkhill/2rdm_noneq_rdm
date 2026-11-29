@@ -1,0 +1,16 @@
+kicked ground: rank 3 (rate_herm, CUDA graph) 0.0123 s ; F0+P (eager) 0.0124 s ; F0+delta_H (graph) 0.0030 s ; F0+delta_H+T (graph) 0.0090 s ; (X,Phi) L=1 (graph) 0.0167 s ; (X,Phi)+T L=1 (graph) 0.0224 s
+kicked Gibbs: rank 3 (rate_herm, CUDA graph) 0.0124 s ; F0+P (eager) 0.0116 s ; F0+delta_H (graph) 0.0030 s ; F0+delta_H+T (graph) 0.0074 s ; (X,Phi) L=1 (graph) 0.0168 s ; (X,Phi)+T L=1 (graph) 0.0227 s
+kicked ground: rank 3 (rate_herm, CUDA graph) 0.0123 s ; F0+P (eager) 0.0111 s ; F0+delta_H (graph) 0.0030 s ; F0+delta_H+T (graph) 0.0090 s ; (X,Phi) L=2 (graph) 0.0167 s ; (X,Phi)+T L=2 (graph) 0.0221 s
+kicked Gibbs: rank 3 (rate_herm, CUDA graph) 0.0124 s ; F0+P (eager) 0.0113 s ; F0+delta_H (graph) 0.0030 s ; F0+delta_H+T (graph) 0.0075 s ; (X,Phi) L=2 (graph) 0.0168 s ; (X,Phi)+T L=2 (graph) 0.0220 s
+kicked ground: rank 3 (rate_herm, CUDA graph) 0.0123 s ; F0+P (eager) 0.0110 s ; F0+delta_H (graph) 0.0030 s ; F0+delta_H+T (graph) 0.0077 s ; (X,Phi) L=3 (graph) 0.0168 s ; (X,Phi)+T L=3 (graph) 0.0220 s
+kicked Gibbs: rank 3 (rate_herm, CUDA graph) 0.0123 s ; F0+P (eager) 0.0124 s ; F0+delta_H (graph) 0.0030 s ; F0+delta_H+T (graph) 0.0075 s ; (X,Phi) L=3 (graph) 0.0168 s ; (X,Phi)+T L=3 (graph) 0.0229 s
+M=8 adjoint check: 3.262e-01 vs 3.262e-01
+M= 8  rank3 0.0342 | (X,Phi) Phi-equation: core 0.0332  dsep 0.0065  C3 0.0020  lift 0.0063  total 0.0481 s | ratio total/rank3 1.41
+M=10  rank3 0.0422 | (X,Phi) Phi-equation: core 0.0381  dsep 0.0065  C3 0.0036  lift 0.0049  total 0.0532 s | ratio total/rank3 1.26
+M=12  rank3 0.1029 | (X,Phi) Phi-equation: core 0.1030  dsep 0.0135  C3 0.0082  lift 0.0137  total 0.1384 s | ratio total/rank3 1.35
+M=14  rank3 0.3115 | (X,Phi) Phi-equation: core 0.3118  dsep 0.0326  C3 0.0201  lift 0.0328  total 0.3973 s | ratio total/rank3 1.28
+M=16  rank3 0.6968 | (X,Phi) Phi-equation: core 0.6997  dsep 0.0695  C3 0.0395  lift 0.0728  total 0.8815 s | ratio total/rank3 1.27
+effective exponent M=8->10: rank3 0.94, (X,Phi) total 0.45, core 0.61, C3 2.54, lift -1.09
+effective exponent M=10->12: rank3 4.89, (X,Phi) total 5.25, core 5.46, C3 4.57, lift 5.57
+effective exponent M=12->14: rank3 7.19, (X,Phi) total 6.84, core 7.18, C3 5.79, lift 5.68
+effective exponent M=14->16: rank3 6.03, (X,Phi) total 5.97, core 6.05, C3 5.05, lift 5.97

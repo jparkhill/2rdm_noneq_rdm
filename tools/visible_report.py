@@ -6,7 +6,7 @@ Spectrum protocol (identical for every trajectory): dipole sampled every 0.1 a.u
 Hann window, zero-padded 8x, one-sided amplitude |FFT| * 2 / sum(window) (a pure sinusoid of amplitude A peaks at A).
 Peaks: local maxima in 0.2..1.5 Ha, five largest.  Cosine: normalised inner product of the amplitude spectra over
 0.1..1.5 Ha.  usage: tools/visible_report.py"""
-import json, os, glob, sys
+import json, os, glob, sys, textwrap
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -41,7 +41,7 @@ if s1:
     rows.append(dict(item="rank(C_3) (γ3 → dγ2/dt), tol 1e-8", value=s1["rank_C3"], of=s1["dim_g2"], note="domain dim %d; rank/domain %.3f" % (s1["dim_g3"], s1["rank_C3"] / s1["dim_g3"])))
     rows.append(dict(item="rank(C_4) (γ4 → dγ3/dt), tol 1e-8", value=s1["rank_C4"], of=s1["dim_g3"], note="domain dim %d; rank/domain %.3f" % (s1["dim_g4"], s1["rank_C4"] / s1["dim_g4"])))
     for k, v in s1["krylov"].items():
-        rows.append(dict(item="Krylov dim vs iteration, " + k, value=" → ".join(str(x) for x in v), of=s1["dim_g3"] if k.startswith("k=3") else s1["dim_g4"], note="saturates at %.1f%% of the full space after %d iterations" % (100 * v[-1] / (s1["dim_g3"] if k.startswith("k=3") else s1["dim_g4"]), len(v) - 2)))
+        rows.append(dict(item="Krylov dim vs iteration, " + k, value=" → ".join(str(x) for x in v), of=s1["dim_g3"] if k.startswith("k=3") else s1["dim_g4"], note="saturates at %.1f%% of the full space after %d iteration(s)" % (100 * v[-1] / (s1["dim_g3"] if k.startswith("k=3") else s1["dim_g4"]), len(v) - 2)))
     for r in s1["visible_fraction"]:
         rows.append(dict(item="visible fraction of exact |λ3|² / |λ4|², %s" % r["state"], value="%.3f / %.3f" % (r["l3_visible_frac"], r["l4_visible_frac"]), of=1, note="|λ3| %.3f, |λ4| %.3f (packed norms)" % (r["l3_norm"], r["l4_norm"])))
 br = {Lv: J("results/visible_bench_real_L%d.json" % Lv) for Lv in (1, 2, 3)}
@@ -93,7 +93,15 @@ for st in ("Gibbs", "ground"):
         bad = np.where(z["mins"].min(axis=1) < -1e-3)[0]; d["t_exit"] = float(z["t_d"][bad[0]]) if len(bad) else None
         d["t_active"] = int(z["t_active"]) if "t_active" in z else 0; d["t_calls"] = int(z["t_calls"]) if "t_calls" in z else 0; d["t_max"] = float(z["t_max"]) if "t_max" in z else 0.0
         summ[st][key] = d
-th_ = {Lv: J("results/visible_theta_H4_L%d.json" % Lv) for Lv in (1, 2, 3)}
+import re
+def theta_log(Lv):          # parse the run log lines of tools/visible_theta.py
+    p = "results/visible_theta_H4_L%d.log" % Lv; o = {}
+    if not os.path.exists(p): return None
+    for ln in open(p):
+        m = re.match(r"(\w+)\s+(\S+)\s+dt=([\d.]+)\s+\|X_back-X_0\|/\|X_0\| (\S+)\s+\|phi_back-phi_0\|/\|phi_0\| (\S+)\s+min cone eig at t=10: (\S+)", ln)
+        if m: o["%s|%s|%g" % (m.group(1), m.group(2), float(m.group(3)))] = [float(m.group(4)), float(m.group(5)), float(m.group(6))]
+    return o or None
+th_ = {Lv: theta_log(Lv) for Lv in (1, 2, 3)}
 thkey = {"F0P": (1, "F0+P"), "vis_L1": (1, "(X,Phi)+T"), "visnoT_L1": (1, "(X,Phi)"), "f0HT": (1, "F0+delta_H+T"), "vis_L2": (2, "(X,Phi)+T"), "vis_L3": (3, "(X,Phi)+T")}
 def theta_of(st, key):
     if key not in thkey or not th_.get(thkey[key][0]): return None
@@ -205,11 +213,12 @@ for st in summ:
             if key != "exact": a.plot([w0], [a0], "o", ms=4, color=col)
     a.set_xlim(0.2, 1.2); a.set_xlabel("frequency ω (Ha)"); a.set_ylabel("dipole amplitude (a.u.)"); a.grid(alpha=0.25, lw=0.5); a.legend(fontsize=8.5, frameon=False)
     missing = [l for k, l, c in SER[1:] if k in summ[st] and k not in SP]
-    if missing: a.text(0.01, 0.97, "%d a.u. window. No spectrum (run diverged earlier): " % W + "; ".join("%s at t=%.0f" % (summ[st][k]["label"], summ[st][k]["t_end"]) for k, l, c in SER[1:] if k in summ[st] and k not in SP), transform=a.transAxes, fontsize=8, va="top", color=MUTED)
+    if missing: a.text(0.01, 0.97, textwrap.fill("%d a.u. window. No spectrum (run diverged earlier): " % W + "; ".join("%s at t=%.0f" % (summ[st][k]["label"], summ[st][k]["t_end"]) for k, l, c in SER[1:] if k in summ[st] and k not in SP), 120), transform=a.transAxes, fontsize=7.5, va="top", color=MUTED)
     v1 = summ[st].get("vis_L1"); f0 = summ[st].get("F0P"); r3_ = summ[st].get("rank3")
     cs_ = lambda d: "n/a" if d is None or d.get(CK) is None else "%.2f" % d[CK]
     ttl = "%s: spectrum cosine vs exact (%d a.u. window) — F0+P %s, rank 3 %s, new (X,Φ)+T L=1 %s" % ("Gibbs kT=0.5 (mixed)" if st == "Gibbs" else "Ground state (pure)", W, cs_(f0), cs_(r3_), cs_(v1) if v1 and v1.get(CK) is not None else "none (diverged at t=%.0f)" % v1["t_end"] if v1 else "n/a")
-    fig.suptitle(ttl, fontsize=12); fig.tight_layout(rect=(0, 0, 1, 0.97)); p = "%s/dipole_spectrum_%s.png" % (OUT, st); fig.savefig(p, dpi=140); plt.close(fig)
+
+    fig.suptitle(ttl.replace(" — ", "\n"), fontsize=11); a.set_ylim(0, a.get_ylim()[1] * 1.3); fig.tight_layout(rect=(0, 0, 1, 0.96)); p = "%s/dipole_spectrum_%s.png" % (OUT, st); fig.savefig(p, dpi=140); plt.close(fig)
     figures.append(dict(path=os.path.basename(p), title="Kicked dipole and spectrum, %s" % ("FCI Gibbs state kT=0.5 (primary, mixed row)" if st == "Gibbs" else "FCI ground state (pure row)"),
         caption="Top and middle: ⟨μ_x⟩(t) after the wavefunction kick exp(-i 0.3 μ_x), 0–50 and 100–200 a.u.; black is exact FCI. A model curve stops where its run diverged; points more than 1.5 a.u. from exact are not drawn. Bottom: Hann-windowed amplitude spectra of the first %d a.u. (the longest window both baselines reached)" % W + " with the largest peaks annotated as frequency (amplitude); a model that did not reach the end of that window has no spectrum and is listed in the panel. A good closure overlies the black line in all three panels."))
 # positivity / Phi-growth figure
@@ -223,8 +232,8 @@ for j, st in enumerate(s for s in ("Gibbs", "ground") if s in summ):
     axs[0, j].set_yscale("symlog", linthresh=1e-3); axs[0, j].set_ylim(-2, 0.1); axs[0, j].axhline(0, color=MUTED, lw=0.6)
     axs[0, j].set_title("%s" % ("Gibbs kT=0.5" if st == "Gibbs" else "ground state"), fontsize=10); axs[0, j].set_ylabel("smallest eigenvalue of D, Q, G"); axs[0, j].grid(alpha=0.25, lw=0.5)
     axs[1, j].set_yscale("log"); axs[1, j].set_ylabel("|φ| (norm of the visible vector)"); axs[1, j].set_xlabel("time (a.u.)"); axs[1, j].grid(alpha=0.25, lw=0.5)
-axs[0, 0].legend(fontsize=7.5, frameon=False, loc="lower left"); axs[1, 0].legend(fontsize=7.5, frameon=False)
-fig.suptitle("The visible variable φ grows secularly and drags the (X,Φ) flows out of the D/Q/G cones; the tangent term does not hold them", fontsize=11)
+axs[0, 0].legend(fontsize=7.5, frameon=False, loc="upper right", bbox_to_anchor=(1.0, 0.62)); axs[1, 0].legend(fontsize=7.5, frameon=False)
+fig.suptitle("The visible variable φ grows without bound and drags the (X,Φ) flows out of the D/Q/G cones; the tangent term does not hold them", fontsize=11)
 fig.tight_layout(rect=(0, 0, 1, 0.96)); fig.savefig("%s/positivity_phi_growth.png" % OUT, dpi=140); plt.close(fig)
 figures.append(dict(path="positivity_phi_growth.png", title="Cone clearance and growth of the visible variable",
     caption="Top: smallest eigenvalue among D, Q, G along each run (symmetric-log axis, linear within ±1e-3); the black exact curve is the clearance to compare with. Bottom: norm of the visible vector φ (first block = Φ_perp) for the (X,Φ) runs. Left Gibbs, right ground. Curves end where a run diverged."))
@@ -238,6 +247,62 @@ if s1:
     figures.append(dict(path="krylov_dimension.png", title="Stage 1: Krylov dimension of the visible space vs iteration (M=8, Gibbs)", caption="Dimension of span{(L^T)^j C_k^T, j ≤ n} divided by the dimension of the packed Hermitian γ_k space (3136 for k=3, 4900 for k=4). n=0 is rank(C_k). A small closed visible space would plateau low; all three curves climb to near 1."))
 
 json.dump(dict(summ=summ), open("results/visible_report_summary.json", "w"), indent=1, default=float)
+# ------------------------------------------------------------------ stability table, headline, metrics, method, caveats
+jrows = []
+for p in sorted(glob.glob("results/visible_jacobian_L*.json")):
+    jz = J(p)
+    for k, d in jz.items():
+        if "|" not in k: continue
+        st, nm = k.split("|"); jrows.append(dict(state=st, model=nm + ("" if jz["rcond"] == 1e-8 else ", lift rcond %g" % jz["rcond"]), dim=d["dim"], sx=f3(d["static_rate_X"]), sphi=f3(d["static_rate_phi"]), maxre=f3(d["max_re"]),
+                                                 efold=f3(1 / d["max_re"]) if d["max_re"] > 1e-6 else None, nun=d["n_unstable"]))
+if jrows:
+    tables.append(dict(title="Linear stability of the flows at the exact unkicked FCI states (Jacobian eigenvalues)",
+        columns=[dict(key="state", label="state", unit="", definition="Exact FCI state (with exact φ) at which the rate is linearised."), dict(key="model", label="model", unit="", definition="Flow linearised (no tangent term). F0+delta_H is the rank-2 λ3=0 flow with the min-norm contraction+energy correction."),
+                 dict(key="dim", label="state dimension", unit="", definition="Number of real coordinates of (X, φ)."),
+                 dict(key="sx", label="static |dX/dt|", unit="a.u.", definition="Norm of the X rate at the exact stationary state (exact value 0): spurious motion of X."),
+                 dict(key="sphi", label="static |dΦ/dt|", unit="a.u.", definition="Norm of the φ rate at the exact stationary state (exact value 0): spurious drift of the visible variable."),
+                 dict(key="maxre", label="max Re(eigenvalue)", unit="1/a.u.", definition="Largest real part of the Jacobian eigenvalues: exponential growth rate of the most unstable mode; 0 for a stable reversible flow."),
+                 dict(key="efold", label="e-folding time", unit="a.u.", definition="1 / max Re(eigenvalue); blank if no growing mode."), dict(key="nun", label="growing modes", unit="count", definition="Number of eigenvalues with real part > 1e-6.")],
+        rows=jrows, notes="Jacobian by a 5-point stencil (exact for the quartic rate). Reversible flows have eigenvalues in ± pairs, so any real part is an instability."))
+sr1 = J("results/visible_sumrules_H4_L1.json"); th1 = th_.get(1)
+def sr(st, name, n, proto="long"):
+    R = sr1[st]["%s|%s" % (proto, name)]; Rx = sr1[st]["exact"]; return abs(R[n] - Rx[n]) / abs(Rx[n]) if n % 2 else abs(R[n])
+G_, g_ = summ.get("Gibbs", {}), summ.get("ground", {})
+gv, gf, gr = G_.get("vis_L1"), G_.get("F0P"), G_.get("rank3"); pv, pf, pr = g_.get("vis_L1"), g_.get("F0P"), g_.get("rank3")
+b1 = br.get(1); jl1 = J("results/visible_jacobian_L1.json")
+M = lambda name, value, unit, target, definition, ok: metrics.append(dict(name=name, value=value, unit=unit, target=target, definition=definition, **{"pass": bool(ok)}))
+if s1:
+    M("rank(C_3) at M=8", s1["rank_C3"], "of %d" % s1["dim_g2"], "report", "Rank of the linear map γ3 → its contribution to dγ2/dt on packed Hermitian antisymmetric tensors (tolerance 1e-8).", True)
+    M("rank(C_4) at M=8", s1["rank_C4"], "of %d" % s1["dim_g3"], "report", "Rank of the linear map γ4 → its contribution to dγ3/dt.", True)
+    k3 = s1["krylov"]["k=3, J_3 (closed rank-3 flow, lambda_4=0, linearised at Gibbs)"]
+    M("Krylov saturation of the visible space, k=3", f3(k3[-1] / s1["dim_g3"]), "fraction of γ3 space", "a small closed space (≪ 1)", "Dimension at which span{(J_3^T)^j C_3^T} stops growing, divided by dim γ3 = 3136. Dimensions per iteration: %s." % k3, k3[-1] / s1["dim_g3"] < 0.5)
+if sr1:
+    nv, nvT = "(X,Phi) L=1", "(X,Phi)+T L=1"
+    M("Gibbs R_1 (f-sum rule) relative error, new EOM", f3(sr("Gibbs", nvT, 1)), "", "≤ 1e-5 (fit resolution ~1e-6)", "Relative error of the first short-time moment of the dipole response vs the exact commutator value.", sr("Gibbs", nvT, 1) < 1e-5)
+    M("Gibbs |R_2|, |R_4|, new EOM", "%.1e, %.1e" % (sr("Gibbs", nvT, 2), sr("Gibbs", nvT, 4)), "a.u.", "< 1e-4 (fit noise)", "Even moments, exactly zero for a reversible flow from a real stationary state.", sr("Gibbs", nvT, 2) < 1e-4 and sr("Gibbs", nvT, 4) < 1e-4)
+    M("Gibbs M_3 relative error, new EOM", f3(sr("Gibbs", nvT, 3)), "", "below F0+P (%.2e, same protocol)" % sr("Gibbs", "F0+P", 3), "Relative error of R_3 (third spectral moment). Rank 3+P under the same protocol: %.2e." % sr("Gibbs", "rank 3+P", 3), sr("Gibbs", nvT, 3) < sr("Gibbs", "F0+P", 3))
+    M("Ground M_3 relative error, new EOM (with T / without T)", "%.2e / %.2e" % (sr("ground", nvT, 3), sr("ground", nv, 3)), "", "below F0+P (%.2e, same protocol)" % sr("ground", "F0+P", 3), "As above at the pure ground state, long protocol (dt 2e-3, 0.4 a.u., degree 10). Short protocol: %.2e / %.2e vs F0+P %.2e." % (sr("ground", nvT, 3, "short"), sr("ground", nv, 3, "short"), sr("ground", "F0+P", 3, "short")), sr("ground", nvT, 3) < sr("ground", "F0+P", 3))
+    M("Ground R_1 relative error and |R_2|, new EOM", "%.1e, %.1e" % (sr("ground", nvT, 1), sr("ground", nvT, 2)), "", "≤ 1e-5 and < 1e-4", "First moment error and second moment at the ground state.", sr("ground", nvT, 1) < 1e-5 and sr("ground", nvT, 2) < 1e-4)
+for st, v, f, r in (("Gibbs", gv, gf, gr), ("ground", pv, pf, pr)):
+    if not v: continue
+    M("%s: new EOM reaches 200 a.u." % st, f3(v["t_end"]), "a.u.", "200", "Time at which the (X,Φ)+T L=1 run ended (%s). F0+P ended at %.1f, rank 3 at %.1f." % (v["status"], f["t_end"], r["t_end"]), v["t_end"] >= 199.9)
+    M("%s: spectrum cosine vs exact, new EOM" % st, v.get("cos"), "", "above F0+P (%s; rank 3 %s)" % (f3(f.get("cos")) if f.get("cos") is not None else "100 a.u. window %s" % f3(f.get("cos100")), f3(r.get("cos")) if r.get("cos") is not None else "100 a.u. window %s" % f3(r.get("cos100"))), "Cosine of the 200 a.u. dipole amplitude spectrum with the exact one; null = no spectrum because the run diverged.", v.get("cos") is not None and f.get("cos") is not None and v["cos"] > f["cos"])
+    M("%s: dipole rms error 0–5 a.u., new EOM" % st, f3(v["rms"][3]), "a.u.", "below F0+P (%.3g; rank 3 %.3g)" % (f["rms"][3], r["rms"][3]), "Root-mean-square dipole error over the first 5 a.u.", v["rms"][3] is not None and v["rms"][3] < f["rms"][3])
+    M("%s: dipole rms error 0–25 a.u., new EOM" % st, f3(v["rms"][0]), "a.u.", "below F0+P (%.3g; rank 3 %.3g)" % (f["rms"][0], r["rms"][0]), "Root-mean-square dipole error over 0–25 a.u.", v["rms"][0] is not None and v["rms"][0] < f["rms"][0])
+    M("%s: first time a D/Q/G eigenvalue is below −1e-3, new EOM" % st, v["t_exit"], "a.u.", "never (F0+P: %s)" % f["t_exit"], "Positivity: first diagnostic time at which the run is outside a cone by more than 1e-3. Exact clearance D/Q/G: %.1e/%.1e/%.1e." % tuple(summ[st]["exact"]["mins"]), v["t_exit"] is None)
+    M("%s: max energy drift and trace errors, new EOM" % st, "%.1e Ha; %.1e, %.1e" % (v["dE"], v["tr1"], v["tr2"]), "", "round-off", "max |E(t)−E(0)|; max |Tr γ1 − N|; max |Tr γ2 − N(N−1)| over the run. F0+P energy drift: %.1e Ha." % f["dE"], v["dE"] < 1e-9 and v["tr2"] < 1e-9)
+    tv = theta_of(st, "vis_L1")
+    if tv: M("%s: Θ round-trip error (10 a.u. each way), new EOM" % st, "; ".join("dt=%s: X %.1e, φ %.1e" % (k, x[0], x[1]) for k, x in sorted(tv.items(), key=lambda kv: -float(kv[0]))), "relative", "RK4-truncation level, falling ~16× per halving of dt", "|X_back − X_0|/|X_0| and |φ_back − φ_0|/|φ_0| after forward 10 a.u., Θ, 10 a.u., Θ.", max(x[0] for x in tv.values()) < 1e-3)
+if b1:
+    k = "(X,Phi)+T L=1 (graph)"; M("RHS cost at M=8, new EOM (kicked ground / Gibbs)", "%.4f / %.4f" % (b1["ground"][k], b1["Gibbs"][k]), "s per evaluation", "≪ rank 3 (%.4f s measured here; 0.044 s quoted with bath)" % b1["Gibbs"]["rank 3 (rate_herm, CUDA graph)"], "Wall time per right-hand-side evaluation, RTX 3090, complex128, CUDA graph, best of 5×20.", b1["Gibbs"][k] < 0.5 * b1["Gibbs"]["rank 3 (rate_herm, CUDA graph)"])
+if bs and len(bs) > 1:
+    a, b = bs[-2], bs[-1]; e = lambda k: float(np.log(b[k] / a[k]) / np.log(b["M"] / a["M"]))
+    M("M-scaling exponent of the Φ equation (M=%d→%d)" % (a["M"], b["M"]), f3(e("vis_total")), "d log t / d log M", "below rank 3 (%.2f measured; formal M^8)" % e("rank3"), "Effective exponent of the measured time of the reference implementation on synthetic tensors. Formal scaling is O(M^8), the same six O(M^8) contractions as rank 3.", e("vis_total") < e("rank3") - 0.5)
+if jl1 and "Gibbs|(X,Phi) L=1" in jl1:
+    d = jl1["Gibbs|(X,Phi) L=1"]; M("Largest growth rate of the linearised new EOM at the exact Gibbs state", f3(d["max_re"]), "1/a.u.", "0 (F0+δ_H: %s)" % f3(jl1.get("Gibbs|F0+delta_H", {}).get("max_re")), "max Re of the Jacobian eigenvalues of the (X,Φ) L=1 flow; %d growing modes of %d." % (d["n_unstable"], d["dim"]), d["max_re"] < 1e-6)
+if exr:
+    d = exr["mixed|1|(X,Phi)"]; M("Extensivity: cross-fragment |dΦ/dt| on a product state (exact inputs)", f3(d["cross_Phi"]), "a.u. (scale %.3g)" % d["n_Phi"], "0", "Norm of the Φ rate on cross-fragment elements for H3 ⊕ spectator, mixed product state. Without the min-norm projection P_perp: %.1e." % exr["mixed|1|(X,Phi) no P_perp"]["cross_Phi"], d["cross_Phi"] < 1e-10)
+json.dump(dict(tables=tables, figures=figures, metrics=metrics), open("results/visible_report_parts.json", "w"), indent=1, default=float)
 # markdown copy of the tables
 for tb in tables:
     md.append("\n**%s**\n" % tb["title"]); ks = [c["key"] for c in tb["columns"]]
@@ -245,5 +310,50 @@ for tb in tables:
     for r in tb["rows"]: md.append("| " + " | ".join("" if r.get(k) is None else ("%.3g" % r[k] if isinstance(r[k], float) else str(r[k])) for k in ks) + " |")
     md.append("\n" + tb["notes"])
 open("results/visible_report_tables.md", "w").write("\n".join(md))
-json.dump(dict(tables=tables, figures=figures), open("results/visible_report_parts.json", "w"), indent=1, default=float)
 print("\n".join(md)[:200000])
+print("\nMETRICS"); [print("  [%s] %s = %s %s (target %s)" % ("PASS" if m["pass"] else "FAIL", m["name"], m["value"], m["unit"], m["target"])) for m in metrics]
+
+
+# ------------------------------------------------------------------ results.json
+def g(d, k, fmt="%.3g"): return "n/a" if d is None or d.get(k) is None else fmt % d[k]
+jget = lambda Lv, key, rc="": (J("results/visible_jacobian_L%d%s.json" % (Lv, rc)) or {}).get(key, {})
+k3 = s1["krylov"]["k=3, J_3 (closed rank-3 flow, lambda_4=0, linearised at Gibbs)"]; k4 = s1["krylov"]["k=4, L_4 = exact -i[H,.] (gamma_5 = 0 at N = 4)"]
+cost = ("Cost: the reference implementation takes %.3f s per evaluation at M=8 against %.3f s for rank 3 (same GPU, same conditions) and has the same O(M^8) contractions, so the cost target is missed. "
+        % (b1["Gibbs"]["(X,Phi)+T L=1 (graph)"], b1["Gibbs"]["rank 3 (rate_herm, CUDA graph)"])) if b1 else ""
+headline = (
+    "Negative result for the spectrum, with one clean positive at short time. The rank-2 EOM carrying the visible 3-cumulant Phi = C_3[lambda_3] (state (X, Phi_perp), lambda_4 = 0, min-norm lift) plus the "
+    "tangent-flow term does NOT improve the 200 a.u. dipole spectrum: started exactly from the kicked FCI Gibbs state (kT = 0.5) it diverges at t = %.1f a.u. (ground state: t = %.1f a.u.), so it has no 200 a.u. "
+    "spectrum at all, while F0+P reaches 200 a.u. at Gibbs with spectrum cosine %s and rank 3 with %s. The cause is a linear instability of the (X, Phi) flow itself: at the exact Gibbs state its Jacobian has %d "
+    "growing modes with largest rate %.3f/a.u. (F0+delta_H: %.4f/a.u.), on top of a static spurious drift |dPhi/dt| = %.3f; Phi grows secularly and leaves the D/Q/G cones at t = %s a.u. Carrying more Krylov "
+    "levels (Phi_j = C_3 D_3^j lambda_3) makes it worse (L = 2, 3 diverge at t = %.1f, %.1f a.u.; growth rates %.2f, %.2f/a.u.), and Stage 1 explains why no small set closes: rank(C_3) = %d of %d, rank(C_4) = %d of %d, "
+    "and the Krylov dimension climbs %s of %d (k=3) and %s of %d (k=4). The tangent-flow term is reversible and conservative but does not hold positivity (with it the ground-state run still exits the cones at t = %s a.u.; "
+    "F0+delta_H+T at t = %s). What does work: the exact start of Phi makes the short-time response much better than F0+P -- the M_3 sum-rule error falls from %.1e to %.1e at Gibbs and from %.1e to %.1e at the ground "
+    "state, R_1 stays exact (%.0e) and the even moments stay at fit noise, the 0-5 a.u. dipole error is %.4f vs %.4f (Gibbs) -- and energy, traces and time-reversal symmetry are exact to round-off / RK4 order. %s"
+    "Extensivity fails through the min-norm contraction projector shared with F0+P."
+    % (gv["t_end"], pv["t_end"], g(gf, "cos", "%.2f"), g(gr, "cos", "%.2f"), jget(1, "Gibbs|(X,Phi) L=1")["n_unstable"], jget(1, "Gibbs|(X,Phi) L=1")["max_re"], jget(1, "Gibbs|F0+delta_H")["max_re"],
+       jget(1, "Gibbs|(X,Phi) L=1")["static_rate_phi"], gv["t_exit"], G_["vis_L2"]["t_end"], G_["vis_L3"]["t_end"], jget(2, "Gibbs|(X,Phi) L=2")["max_re"], jget(3, "Gibbs|(X,Phi) L=3")["max_re"],
+       s1["rank_C3"], s1["dim_g2"], s1["rank_C4"], s1["dim_g3"], " → ".join(map(str, k3)), s1["dim_g3"], " → ".join(map(str, k4)), s1["dim_g4"], pv["t_exit"], g_["f0HT"]["t_exit"],
+       sr("Gibbs", "F0+P", 3), sr("Gibbs", "(X,Phi)+T L=1", 3), sr("ground", "F0+P", 3), sr("ground", "(X,Phi)+T L=1", 3), sr("Gibbs", "(X,Phi)+T L=1", 1), gv["rms"][3], gf["rms"][3], cost))
+method = [
+ dict(title="System, states, probe", body="H4 asymmetric trapezoid (`cs.H4`), STO-3G, M = 8 spin orbitals, N = 4, FCI sector dimension 70. No bath anywhere. States: FCI Gibbs state at kT = 0.5 Ha (mixed, primary) and FCI ground state (pure). Probe: the wavefunction-level kick `exp(-i 0.3 mu_x)` applied to the density operator; all RDMs (and the exact start of Phi) are computed from the kicked state. Nothing is ever added to an RDM. Start commit 4c18346."),
+ dict(title="Equations propagated (new EOM)", body="State `(X, Phi_perp)`: `X = 2 gamma_2` on sorted pairs (28x28) and the contraction-free, energy-free part of `Phi = C_3[lambda_3]`.\n\n`dX/dt = F0(X) + delta_H(X) + Phi_perp + T`, with `F0` the exact rank-2 EOM with lambda_3 = 0, `delta_H = C^+(exact gamma_1-rate residual, energy residual)` algebraic.\n\n`dPhi_perp/dt = P_perp C_3[ D_3[sep_3 + l3vis] + C_4[sep_4(gamma_1, lambda_2, l3vis)] - d sep_3/dt ]`, `l3vis = C_3^+ (delta_H + Phi_perp)` (min-norm lift, fixed V-only pseudo-inverse).\n\nApproximations: lambda_4 = 0; lambda_3 -> its visible part inside the Phi equation (hidden part and memory dropped); the tangent term T. Start `Phi_perp(0) = P_perp C_3[lambda_3^exact]`. Levels L > 1 add `Phi_j = C_3 D_3^j lambda_3`. Full statement with every symbol: `docs/VISIBLE-CUMULANT.md`; code `tools/visible_flow.py`."),
+ dict(title="Tangent-flow term", body="`g(x) = exp(-(x/eps)^2)`, eps = 1e-3. Three Gauss-Seidel sweeps over P in (D, Q, G) of `F <- F - P_perp adj_P(g(P)^{1/2} Pdot(F) g(P)^{1/2})/s_P`, s_P = 1/4, 1/4, 1; `T = F_final - F_initial`. Pdot is evaluated from the current corrected rate inside each sweep (truncated iteration, not an implicit solve). T lies in ker C, so contraction and energy are conserved; T = 0 identically when every eigenvalue is >> eps."),
+ dict(title="Stage 1", body="`tools/visible_stage1.py`. C_3 and C_4 built as dense real matrices on packed Hermitian antisymmetric tensors (dimensions 784, 3136, 4900) from the Wick lists `wick.terms(2)` (8 gamma_3 terms) and `wick.terms(3)` (12 gamma_4 terms, core form checked against the list at 4e-15). Krylov spaces `span{(L^T)^j C_k^T}` with L = Jacobian of the closed lambda_4 = 0 rank-3 flow at the Gibbs gamma_3 (5-point stencil), L = bare drift D_3, and for k = 4 the exact `-i[H,.]` (gamma_5 = 0 at N = 4; packed gamma_4 is a bijective image of rho). Tolerance 1e-8 relative."),
+ dict(title="Sum rules", body="`tools/visible_sumrules.py`, protocol of `tools/sumrules.py`: kicks ±1e-3, every closure propagated from the exact RDMs (and exact Phi) of each kicked state, `R_n` from a polynomial fit. long: RK4 dt = 2e-3, 0.4 a.u., degree 10. short: dt = 1e-4, 0.02 a.u., degree 7. F0+P, rank 3 and rank 3+P were recomputed under the same protocols in the same run."),
+ dict(title="200 a.u. propagations and spectra", body="`tools/visible_propagate.py STATE VARIANT 200 dt`. RK4; rank-2 flows at dt = 0.01 or 0.02 (20 a.u. trial runs at 0.02, 0.01 and 0.005 agree to the printed digits), rank 3 at dt = 0.02 with the symmetry projection of docs/RANK3-PROPAGATION.md. A run is stopped and marked DIVERGED when |gamma_2| exceeds 10x its initial norm. Dipole sampled every 0.1 a.u.; traces, D/Q/G eigenvalues and energy every 0.5 a.u. Spectra: mean removed, Hann window, 8x zero padding, identical for exact FCI and every model; cosine over 0.1-1.5 Ha. Because no model reaches 200 a.u. from the ground state, the ground-state figure and the 'cos100' column use the first 100 a.u."),
+ dict(title="Reversibility, stability, screens", body="Theta: `(X, Phi_j) -> (X*, (-1)^(j+1) Phi_j*)`. Round trip 10 a.u. forward, Theta, 10 a.u., Theta at dt = 0.01 and 0.005 (`tools/visible_theta.py`; the advice suggested 0.004/0.002, the coarser pair was used for GPU time and already shows the RK4 scaling). Pointwise parity of the rate checked at four states (`tools/visible_checks.py`). Linear stability: Jacobian eigenvalues at the exact unkicked states (`tools/visible_jacobian.py`). Lipschitz: finite-difference quotients over six decades. Extensivity: direct-sum H3 + one-electron spectator product states vs isolated H3 (`tools/visible_extensivity.py`)."),
+ dict(title="Cost", body="`tools/visible_bench.py real` (H4, CUDA graphs, best of 5x20) and `scale 8 10 12 14 16` (synthetic tensors, best of 3), RTX 3090, complex128. The Phi equation evaluates the same rank-3 drift and collision cores as the closed rank-3 flow on the M^6 tensor sep_3 + l3vis, so it has the same six O(M^8) contractions; C_3 and C_3^T are O(M^7); the lift additionally needs a dense C(M,2)^2 x C(M,2)^2 matvec (O(M^8)/16)."),
+ dict(title="Reproduce", body="From the repo root with `.venv/bin/python`: `tools/visible_stage1.py`; `VIS_LEVELS=L tools/visible_checks.py`; `VIS_LEVELS=L tools/visible_sumrules.py`; `tools/visible_propagate.py {Gibbs,ground} {exact,F0P,rank3,vis,visnoT,f0HT} 200 0.02`; `tools/visible_theta.py 0.01 0.005`; `VIS_LEVELS=L [VIS_RCOND=r] tools/visible_jacobian.py Gibbs ground`; `VIS_SYSTEM=H3 tools/visible_extensivity.py` then `VIS_SYSTEM=H3+H ...`; `tools/visible_bench.py real|scale ...`; `tools/visible_report.py`. Logs in `results/visible_*.log` and `results/vislogs/`.")]
+caveats = [
+ "The primary deliverable (a better 200 a.u. spectrum from the new EOM) was not achieved: the new EOM has no 200 a.u. spectrum because it diverges; the sum-rule improvements are short-time statements only.",
+ "No model reaches 200 a.u. from the kicked ground state without a positivity mechanism (F0+P stops at %.0f, rank 3 at %.0f a.u.), so ground-state spectra are compared on a 100 a.u. window (resolution 0.126 Ha) and the 100-200 a.u. dipole window is empty there." % (pf["t_end"], pr["t_end"]),
+ "The exact Gibbs peaks found here are %s Ha (bath-free, 200 a.u. Hann window). The 0.819/0.447/0.543/0.631/0.952 quoted in the task are from the weak-bath fixed point of docs/STATE-2026-11-28.md, a different state." % "/".join("%.3f" % p[0] for p in G_["exact"]["peaks"]),
+ "Cost and scaling targets are not met: only an O(M^8) reference implementation exists. A factorised evaluation that exploits lambda_3^vis = C_3^T(...) might be cheaper but was not built, and given the instability it was not worth building.",
+ "The Theta round trips were run at dt = 0.01 and 0.005, not 0.004 and 0.002, and only for L = 1.",
+ "N = 4 at M = 8 is a small system: lambda_4 is not small (|lambda_4| > |lambda_3| at the Gibbs state), and the comparison of dimensions (773 visible numbers vs 3136 for gamma_3) is least favourable to a pair-space variable at small M.",
+ "The lift metric (packed Frobenius) and the Krylov generator D_3 are modelling choices; a different projector could change the stability. Only a truncated pseudo-inverse (rcond 0.03) was tried as a regularisation; it delays divergence to t = %s (L=1) and %s (L=3) a.u. at Gibbs but does not remove it." % (g(G_.get("vis_L1_rc03"), "t_end", "%.1f"), g(G_.get("vis_L3_rc03"), "t_end", "%.1f")),
+ "Min-eigenvalue entries of diverged runs are the values just before the stop and mostly measure the blow-up; the 'first t with eig < -1e-3' column is the meaningful positivity number.",
+ "The Jacobian is taken at the exact FCI state, which is not a fixed point of the (X, Phi) model (static |dPhi/dt| is nonzero), so its eigenvalues are local growth rates of the linearised flow there, not a fixed-point stability analysis; the model's own fixed point was not located.",
+ "Extensivity screen fails (as it does for F0+P) through the min-norm operators delta_H and P_perp; the lift and the lambda_4 = 0 Phi equation are extensive to 1e-13 on additive input."]
+json.dump(dict(headline=headline, figures=figures, tables=tables, metrics=metrics, method=method, caveats=caveats), open("%s/results.json" % OUT, "w"), indent=1, default=float)
+print("\nHEADLINE\n" + headline)

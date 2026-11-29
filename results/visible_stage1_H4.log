@@ -1,0 +1,24 @@
+rank-3 contraction map (784, 3136), rank 784, built in 26s
+C_3: 8 Wick terms contain gamma_3 (rank-2 list)
+C_3 matrix (784, 3136) built in 12s
+check: C_3[gamma_3] vs (Wick_2(g2,g3) - Wick_2(g2,0)) at Gibbs: 1.5e-15 ; matrix vs function 4.5e-17
+C_4 matrix (3136, 4900) built in 65s
+check: C_4[gamma_4] (core form) vs Wick_3 collision at Gibbs: 4.2e-15
+rank(C_3) = 773 at tol 1e-8 (773 at 1e-5) of min(shape) 784 ; singular values: max 1.256e+00, smallest kept 1.092e-02, largest dropped 4.699e-16
+rank(C_4) = 3112 at tol 1e-8 (3112 at 1e-5) of min(shape) 3136 ; singular values: max 1.536e+00, smallest kept 4.480e-03, largest dropped 1.411e-15
+C_3: 11 of 784 output (gamma_2-rate) directions are never driven by any gamma_3; rank/dim(gamma_3) = 0.246
+C_4: 24 of 3136 output (gamma_3-rate) directions are never driven by any gamma_4; rank/dim(gamma_4) = 0.635
+rho <-> packed gamma_4 map T: (4900, 4900), singular values in [1.000e+00, 1.000e+00] (bijection), built in 988s
+check: L_4 gamma_4(Gibbs) = 4.0e-15 (stationary) ; L_4 antisymmetric part / norm: |L+L^T|/|L| = 5.1e-17
+J_3 (closed rank-3 flow, lambda_4=0, linearised at Gibbs) built in 496s
+check: J_3 column at two stencil steps agree to 1.2e-15 (|col| 1.45e+00)
+D_3 (bare drift) built; |J_3 - D_3|/|D_3| = 0.333 ; |D_3 + D_3^T|/|D_3| = 1.3e-17 (D_3 = i[K_3, .] is antisymmetric)
+Krylov dimension of range(C^T) under J_3 = closed rank-3 flow linearised at Gibbs  : [773, 1546, 2309, 2844, 2999, 3024, 3024]  (full space 3136)
+Krylov dimension of range(C^T) under D_3 = bare rank-3 drift                       : [773, 1546, 2309, 2836, 2991, 3011, 3011]  (full space 3136)
+Krylov dimension of range(C^T) under L_4 = exact generator -i[H, .]                : [3112, 4865, 4865]  (full space 4900)
+k=4: dim ker(-i[H,.]) = sum of squared degeneracies = 180 (stationary operators; they are never reached unless already visible)
+ground                 |lambda_3|_packed 0.0671, visible norm^2 fraction 0.6553 ; |lambda_4|_packed 0.0112, visible norm^2 fraction 0.3266
+kicked ground          |lambda_3|_packed 0.0671, visible norm^2 fraction 0.6647 ; |lambda_4|_packed 0.0112, visible norm^2 fraction 0.3485
+Gibbs kT=0.5           |lambda_3|_packed 0.0322, visible norm^2 fraction 0.5036 ; |lambda_4|_packed 0.0153, visible norm^2 fraction 0.4111
+kicked Gibbs kT=0.5    |lambda_3|_packed 0.0322, visible norm^2 fraction 0.5310 ; |lambda_4|_packed 0.0153, visible norm^2 fraction 0.4330
+done

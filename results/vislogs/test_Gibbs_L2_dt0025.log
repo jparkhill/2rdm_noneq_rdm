@@ -1,0 +1,6 @@
+rank-3 contraction map (784, 3136), rank 784, built in 68s
+visible map: 2 level(s), B (1568, 3136), rank 1546 (rank C_3 = 773, dim gamma_3 = 3136), smallest kept singular value 4.62e-03 / largest 1.45e+00; built in 20s
+=== Gibbs | visnoT | T=12 dt=0.0025 kick=0.30 levels=2 eps=1e-03 sweeps=3
+  t=   0.0 mu=+3.2232 mins +1.04e-02 +1.77e-02 +3.52e-02  dE=+0.00e+00 |phi|=0.0166  (2s)
+status DIVERGED at t=7.20 ; 1133 s wall ; 0.0590 s per rate evaluation (incl. diagnostics)
+tangent term: 0 calls, active in 0, max |T| 0.000e+00

@@ -1,0 +1,30 @@
+rank-3 contraction map (784, 3136), rank 784, built in 28s
+visible map: 1 level(s), B (784, 3136), rank 756 (rank C_3 = 756, dim gamma_3 = 3136), smallest kept singular value 3.82e-04 / largest 2.18e+00; built in 23s
+
+=== pure product state: min eig D/Q/G -2.3e-16 -6.8e-17 -3.3e-16 ; |lambda_3| 0.3414 ; embedding check |exact Phi outside the fragment blocks| 1.2e-16 (|Phi| 0.0497) ; |Phi_AA - Phi_isolated| 1.8e-13
+  c=1.0 (X,Phi) no P_perp cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 6.1e-15 |Phidot| 2.2e-14 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 4.5e-13 (of 0.178) |Phidot| 1.6e-13 (of 0.026)
+  c=1.0 (X,Phi)+T         cross-fragment: |g1dot_AB| 1.0e-31 |l2dot| 8.9e-06 |Phidot| 2.3e-03 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 7.3e-06 (of 0.178) |Phidot| 1.6e-03 (of 0.026)
+  c=1.0 (X,Phi)           cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 6.1e-15 |Phidot| 2.3e-03 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 4.5e-13 (of 0.178) |Phidot| 1.6e-03 (of 0.026)
+  c=1.0 F0+delta_H+T      cross-fragment: |g1dot_AB| 1.2e-31 |l2dot| 1.6e-04 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 3.9e-04 (of 0.194) |Phidot| 0.0e+00 (of 0.000)
+  c=1.0 F0+delta_H        cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 1.8e-03 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 1.3e-03 (of 0.195) |Phidot| 0.0e+00 (of 0.000)
+  c=1.0 F0+P              cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 1.8e-03 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 1.3e-03 (of 0.195) |Phidot| 0.0e+00 (of 0.000)
+  c=0.5 (X,Phi) no P_perp cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 9.1e-04 |Phidot| 2.0e-04 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 6.4e-04 (of 0.185) |Phidot| 5.6e-03 (of 0.027)
+  c=0.5 (X,Phi)+T         cross-fragment: |g1dot_AB| 8.1e-32 |l2dot| 8.2e-05 |Phidot| 2.5e-03 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 2.0e-04 (of 0.185) |Phidot| 5.5e-03 (of 0.026)
+  c=0.5 (X,Phi)           cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 9.1e-04 |Phidot| 2.1e-03 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 6.4e-04 (of 0.185) |Phidot| 5.5e-03 (of 0.026)
+  c=0.5 F0+delta_H+T      cross-fragment: |g1dot_AB| 1.2e-31 |l2dot| 1.6e-04 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 3.9e-04 (of 0.194) |Phidot| 0.0e+00 (of 0.000)
+  c=0.5 F0+delta_H        cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 1.8e-03 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 1.3e-03 (of 0.195) |Phidot| 0.0e+00 (of 0.000)
+  c=0.5 F0+P              cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 1.8e-03 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 6.0e-13 |l2dot| 1.3e-03 (of 0.195) |Phidot| 0.0e+00 (of 0.000)
+
+=== mixed product state: min eig D/Q/G 0.0e+00 2.2e-16 -1.9e-16 ; |lambda_3| 0.2089 ; embedding check |exact Phi outside the fragment blocks| 1.9e-16 (|Phi| 0.0340) ; |Phi_AA - Phi_isolated| 1.7e-13
+  c=1.0 (X,Phi) no P_perp cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 9.4e-15 |Phidot| 6.1e-15 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.3e-13 (of 0.085) |Phidot| 1.6e-13 (of 0.009)
+  c=1.0 (X,Phi)+T         cross-fragment: |g1dot_AB| 9.3e-49 |l2dot| 9.3e-15 |Phidot| 8.3e-04 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.3e-13 (of 0.085) |Phidot| 5.8e-04 (of 0.009)
+  c=1.0 (X,Phi)           cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 9.4e-15 |Phidot| 8.3e-04 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.3e-13 (of 0.085) |Phidot| 5.8e-04 (of 0.009)
+  c=1.0 F0+delta_H+T      cross-fragment: |g1dot_AB| 2.7e-40 |l2dot| 5.1e-04 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.6e-04 (of 0.085) |Phidot| 0.0e+00 (of 0.000)
+  c=1.0 F0+delta_H        cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 5.1e-04 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.6e-04 (of 0.085) |Phidot| 0.0e+00 (of 0.000)
+  c=1.0 F0+P              cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 5.1e-04 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.6e-04 (of 0.085) |Phidot| 0.0e+00 (of 0.000)
+  c=0.5 (X,Phi) no P_perp cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 2.6e-04 |Phidot| 3.0e-04 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 1.8e-04 (of 0.083) |Phidot| 8.4e-03 (of 0.026)
+  c=0.5 (X,Phi)+T         cross-fragment: |g1dot_AB| 3.7e-40 |l2dot| 2.6e-04 |Phidot| 2.0e-03 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 1.8e-04 (of 0.083) |Phidot| 8.3e-03 (of 0.025)
+  c=0.5 (X,Phi)           cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 2.6e-04 |Phidot| 2.0e-03 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 1.8e-04 (of 0.083) |Phidot| 8.3e-03 (of 0.025)
+  c=0.5 F0+delta_H+T      cross-fragment: |g1dot_AB| 2.7e-40 |l2dot| 5.1e-04 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.6e-04 (of 0.085) |Phidot| 0.0e+00 (of 0.000)
+  c=0.5 F0+delta_H        cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 5.1e-04 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.6e-04 (of 0.085) |Phidot| 0.0e+00 (of 0.000)
+  c=0.5 F0+P              cross-fragment: |g1dot_AB| 0.0e+00 |l2dot| 5.1e-04 |Phidot| 0.0e+00 ; spectator change of the A block: |g1dot| 2.2e-13 |l2dot| 3.6e-04 (of 0.085) |Phidot| 0.0e+00 (of 0.000)

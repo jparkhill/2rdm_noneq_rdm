@@ -1,0 +1,117 @@
+rank-3 contraction map (784, 3136), rank 784, built in 12s
+visible map: 3 level(s), B (2352, 3136), rank 2309 (rank C_3 = 773, dim gamma_3 = 3136), smallest kept singular value 4.67e-04 / largest 1.82e+00; built in 47s
+
+================ ground
+(1) |F0 - to_mat2(Wick_2(g2, sep_3))| 3.5e-15 ; |F0 + Phi_exact - exact rate| 3.4e-15 ; |delta_H - C^+C Phi_exact| 2.2e-15 ; |Phi| 0.0678 |Phi_perp| 0.0678 |delta_H| 0.0015 |F0| 0.0678 |exact rate| 0.0000
+    energy functional: |Re<gradE, X> - E(g1,g2)| 1.4e-14 ; <gradE, exact rate> 0.0e+00 ; <gradE, F0> 0.00e+00
+    |lambda_3| 0.4026 ; visible part |B^+ B lambda_3| 0.3979 (norm^2 fraction 0.9768) ; |C_3[l3 - l3vis]| 5.1e-16
+(2) |dPhi/dt exact| 0.0000 (P_perp part 0.0000)
+    exact lambda_3, exact gamma_4 (must be 0: derivation check)    abs err 1.976e-15  rel 3.659e+00  (P_perp part: rel 3.363e+00)
+    exact lambda_3, lambda_4 = 0                                   abs err 4.212e-03  rel 7.800e+12  (P_perp part: rel 7.726e+12)
+    visible lambda_3 (lift), exact lambda_4 added                  abs err 4.724e-03  rel 8.748e+12  (P_perp part: rel 8.269e+12)
+    visible lambda_3 (lift), lambda_4 = 0   [THE MODEL]            abs err 5.074e-03  rel 9.395e+12  (P_perp part: rel 8.803e+12)
+    lambda_3 = 0 in the Phi equation (source only)                 abs err 9.220e-02  rel 1.707e+14  (P_perp part: rel 1.602e+14)
+    dPhi/dt = 0 (frozen Phi)                                       abs err 5.400e-16  rel 1.000e+00  (P_perp part: rel 1.000e+00)
+    rate function: |X-rate - exact| 3.6e-15 ; |Phi_perp-rate - P_perp(model)| 7.4e-15
+(2b) |d2X/dt2 model - exact| (X,Phi) L=3    abs 4.745e-03  rel 4.745e+297   (|d2X/dt2 exact| 0.0000)
+(2b) |d2X/dt2 model - exact| F0+P           abs 9.834e-02  rel 9.834e+298   (|d2X/dt2 exact| 0.0000)
+(2b) |d2X/dt2 model - exact| F0+delta_H     abs 9.830e-02  rel 9.830e+298   (|d2X/dt2 exact| 0.0000)
+(3) tangent,  1 sweeps: |T| 1.116e-15 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 4.08e-16 4.58e-16 5.66e-16  after 7.72e-17 1.02e-16 1.84e-16 ; |C(T)| 8.2e-32
+(3) tangent,  2 sweeps: |T| 1.304e-15 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 4.08e-16 4.58e-16 5.66e-16  after 3.85e-17 4.08e-17 1.41e-16 ; |C(T)| 9.6e-32
+(3) tangent,  3 sweeps: |T| 1.358e-15 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 4.08e-16 4.58e-16 5.66e-16  after 2.81e-17 2.63e-17 1.19e-16 ; |C(T)| 1.1e-31
+(3) tangent,  6 sweeps: |T| 1.418e-15 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 4.08e-16 4.58e-16 5.66e-16  after 1.60e-17 1.48e-17 7.48e-17 ; |C(T)| 1.2e-31
+(3) tangent, 12 sweeps: |T| 1.477e-15 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 4.08e-16 4.58e-16 5.66e-16  after 8.49e-18 7.31e-18 3.60e-17 ; |C(T)| 1.1e-31
+    same for F0 + delta_H (no Phi): before 3.19e-03 1.89e-03 6.92e-03  after 3.55e-04 2.75e-04 2.71e-03
+    cone min eig D/Q/G: 2.11e-07 3.09e-07 -6.82e-17
+(4) Theta parity (X,Phi)+T  |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 4.4e-15   (|Xdot| 0.000 |Phidot| 0.004)
+(4) Theta parity (X,Phi)    |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 4.4e-15   (|Xdot| 0.000 |Phidot| 0.004)
+(4) Theta parity F0+dH+T    |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 0.0e+00   (|Xdot| 0.066 |Phidot| 0.000)
+(4) Theta parity F0+P       |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 0.0e+00   (|Xdot| 0.068 |Phidot| 0.000)
+(5) Lipschitz quotient |rate(y + s d) - rate(y)|/|s d| for s = 1e-8..1e-2: 1.21e+00 1.21e+00 1.21e+00 1.21e+00 1.21e+00 1.21e+00 1.26e+00
+
+================ kicked ground
+(1) |F0 - to_mat2(Wick_2(g2, sep_3))| 4.0e-15 ; |F0 + Phi_exact - exact rate| 5.0e-15 ; |delta_H - C^+C Phi_exact| 2.2e-15 ; |Phi| 0.0675 |Phi_perp| 0.0675 |delta_H| 0.0014 |F0| 0.4976 |exact rate| 0.5016
+    energy functional: |Re<gradE, X> - E(g1,g2)| 2.7e-14 ; <gradE, exact rate> 1.5e-16 ; <gradE, F0> 6.62e-05
+    |lambda_3| 0.4026 ; visible part |B^+ B lambda_3| 0.3990 (norm^2 fraction 0.9820) ; |C_3[l3 - l3vis]| 5.1e-16
+(2) |dPhi/dt exact| 0.0383 (P_perp part 0.0381)
+    exact lambda_3, exact gamma_4 (must be 0: derivation check)    abs err 1.411e-13  rel 3.686e-12  (P_perp part: rel 3.666e-12)
+    exact lambda_3, lambda_4 = 0                                   abs err 4.186e-03  rel 1.094e-01  (P_perp part: rel 1.087e-01)
+    visible lambda_3 (lift), exact lambda_4 added                  abs err 4.058e-03  rel 1.060e-01  (P_perp part: rel 9.840e-02)
+    visible lambda_3 (lift), lambda_4 = 0   [THE MODEL]            abs err 5.141e-03  rel 1.343e-01  (P_perp part: rel 1.270e-01)
+    lambda_3 = 0 in the Phi equation (source only)                 abs err 9.247e-02  rel 2.415e+00  (P_perp part: rel 2.293e+00)
+    dPhi/dt = 0 (frozen Phi)                                       abs err 3.828e-02  rel 1.000e+00  (P_perp part: rel 1.000e+00)
+    rate function: |X-rate - exact| 5.4e-15 ; |Phi_perp-rate - P_perp(model)| 2.0e-14
+(2b) |d2X/dt2 model - exact| (X,Phi) L=3    abs 4.836e-03  rel 7.560e-03   (|d2X/dt2 exact| 0.6396)
+(2b) |d2X/dt2 model - exact| F0+P           abs 1.175e-01  rel 1.837e-01   (|d2X/dt2 exact| 0.6396)
+(2b) |d2X/dt2 model - exact| F0+delta_H     abs 1.175e-01  rel 1.836e-01   (|d2X/dt2 exact| 0.6396)
+(3) tangent,  1 sweeps: |T| 5.285e-04 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 2.28e-04 1.98e-04 2.07e-04  after 1.17e-04 9.27e-05 1.76e-04 ; |C(T)| 7.3e-18
+(3) tangent,  2 sweeps: |T| 6.354e-04 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 2.28e-04 1.98e-04 2.07e-04  after 1.01e-04 7.84e-05 1.76e-04 ; |C(T)| 9.8e-18
+(3) tangent,  3 sweeps: |T| 6.881e-04 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 2.28e-04 1.98e-04 2.07e-04  after 9.36e-05 7.20e-05 1.84e-04 ; |C(T)| 1.5e-17
+(3) tangent,  6 sweeps: |T| 7.644e-04 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 2.28e-04 1.98e-04 2.07e-04  after 8.46e-05 6.49e-05 2.02e-04 ; |C(T)| 2.5e-17
+(3) tangent, 12 sweeps: |T| 8.133e-04 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 2.28e-04 1.98e-04 2.07e-04  after 8.10e-05 6.24e-05 2.10e-04 ; |C(T)| 3.7e-17
+    same for F0 + delta_H (no Phi): before 3.20e-03 1.92e-03 7.04e-03  after 3.78e-04 2.90e-04 2.74e-03
+    cone min eig D/Q/G: 2.11e-07 3.09e-07 -1.35e-16
+(4) Theta parity (X,Phi)+T  |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 4.1e-15   (|Xdot| 0.502 |Phidot| 0.021)
+(4) Theta parity (X,Phi)    |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 4.1e-15   (|Xdot| 0.502 |Phidot| 0.021)
+(4) Theta parity F0+dH+T    |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 0.0e+00   (|Xdot| 0.498 |Phidot| 0.000)
+(4) Theta parity F0+P       |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 0.0e+00   (|Xdot| 0.498 |Phidot| 0.000)
+(5) Lipschitz quotient |rate(y + s d) - rate(y)|/|s d| for s = 1e-8..1e-2: 1.24e+00 1.24e+00 1.24e+00 1.24e+00 1.24e+00 1.24e+00 1.28e+00
+
+================ Gibbs
+(1) |F0 - to_mat2(Wick_2(g2, sep_3))| 2.2e-15 ; |F0 + Phi_exact - exact rate| 6.6e-15 ; |delta_H - C^+C Phi_exact| 1.5e-15 ; |Phi| 0.0268 |Phi_perp| 0.0266 |delta_H| 0.0024 |F0| 0.0268 |exact rate| 0.0000
+    energy functional: |Re<gradE, X> - E(g1,g2)| 3.6e-15 ; <gradE, exact rate> 0.0e+00 ; <gradE, F0> 0.00e+00
+    |lambda_3| 0.1930 ; visible part |B^+ B lambda_3| 0.1798 (norm^2 fraction 0.8678) ; |C_3[l3 - l3vis]| 2.4e-16
+(2) |dPhi/dt exact| 0.0000 (P_perp part 0.0000)
+    exact lambda_3, exact gamma_4 (must be 0: derivation check)    abs err 5.161e-15  rel 1.341e+00  (P_perp part: rel 1.299e+00)
+    exact lambda_3, lambda_4 = 0                                   abs err 8.209e-03  rel 2.133e+12  (P_perp part: rel 2.087e+12)
+    visible lambda_3 (lift), exact lambda_4 added                  abs err 5.146e-03  rel 1.337e+12  (P_perp part: rel 9.932e+11)
+    visible lambda_3 (lift), lambda_4 = 0   [THE MODEL]            abs err 1.092e-02  rel 2.838e+12  (P_perp part: rel 2.685e+12)
+    lambda_3 = 0 in the Phi equation (source only)                 abs err 3.095e-02  rel 8.041e+12  (P_perp part: rel 5.766e+12)
+    dPhi/dt = 0 (frozen Phi)                                       abs err 3.849e-15  rel 1.000e+00  (P_perp part: rel 1.000e+00)
+    rate function: |X-rate - exact| 6.5e-15 ; |Phi_perp-rate - P_perp(model)| 3.9e-15
+(2b) |d2X/dt2 model - exact| (X,Phi) L=3    abs 1.021e-02  rel 1.021e+298   (|d2X/dt2 exact| 0.0000)
+(2b) |d2X/dt2 model - exact| F0+P           abs 4.924e-02  rel 4.924e+298   (|d2X/dt2 exact| 0.0000)
+(2b) |d2X/dt2 model - exact| F0+delta_H     abs 4.922e-02  rel 4.922e+298   (|d2X/dt2 exact| 0.0000)
+(3) tangent,  1 sweeps: |T| 1.815e-81 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.96e-80 0.00e+00 0.00e+00  after 1.96e-80 0.00e+00 0.00e+00 ; |C(T)| 0.0e+00
+(3) tangent,  2 sweeps: |T| 3.630e-81 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.96e-80 0.00e+00 0.00e+00  after 1.96e-80 0.00e+00 0.00e+00 ; |C(T)| 0.0e+00
+(3) tangent,  3 sweeps: |T| 5.445e-81 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.96e-80 0.00e+00 0.00e+00  after 1.96e-80 0.00e+00 0.00e+00 ; |C(T)| 0.0e+00
+(3) tangent,  6 sweeps: |T| 1.089e-80 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.96e-80 0.00e+00 0.00e+00  after 1.96e-80 0.00e+00 0.00e+00 ; |C(T)| 0.0e+00
+(3) tangent, 12 sweeps: |T| 2.178e-80 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.96e-80 0.00e+00 0.00e+00  after 1.96e-80 0.00e+00 0.00e+00 ; |C(T)| 0.0e+00
+    same for F0 + delta_H (no Phi): before 1.04e-66 2.56e-156 0.00e+00  after 1.04e-66 2.56e-156 0.00e+00
+    cone min eig D/Q/G: 1.04e-02 1.77e-02 3.52e-02
+(4) Theta parity (X,Phi)+T  |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 1.7e-15   (|Xdot| 0.000 |Phidot| 0.006)
+(4) Theta parity (X,Phi)    |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 1.7e-15   (|Xdot| 0.000 |Phidot| 0.006)
+(4) Theta parity F0+dH+T    |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 0.0e+00   (|Xdot| 0.027 |Phidot| 0.000)
+(4) Theta parity F0+P       |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 0.0e+00   (|Xdot| 0.027 |Phidot| 0.000)
+(5) Lipschitz quotient |rate(y + s d) - rate(y)|/|s d| for s = 1e-8..1e-2: 1.18e+00 1.18e+00 1.18e+00 1.18e+00 1.18e+00 1.18e+00 1.18e+00
+
+================ kicked Gibbs
+(1) |F0 - to_mat2(Wick_2(g2, sep_3))| 2.4e-15 ; |F0 + Phi_exact - exact rate| 7.1e-15 ; |delta_H - C^+C Phi_exact| 1.7e-15 ; |Phi| 0.0267 |Phi_perp| 0.0266 |delta_H| 0.0023 |F0| 0.4286 |exact rate| 0.4278
+    energy functional: |Re<gradE, X> - E(g1,g2)| 2.7e-15 ; <gradE, exact rate> 1.9e-16 ; <gradE, F0> 7.00e-06
+    |lambda_3| 0.1930 ; visible part |B^+ B lambda_3| 0.1827 (norm^2 fraction 0.8966) ; |C_3[l3 - l3vis]| 2.7e-16
+(2) |dPhi/dt exact| 0.0112 (P_perp part 0.0090)
+    exact lambda_3, exact gamma_4 (must be 0: derivation check)    abs err 1.269e-12  rel 1.134e-10  (P_perp part: rel 1.411e-10)
+    exact lambda_3, lambda_4 = 0                                   abs err 8.174e-03  rel 7.305e-01  (P_perp part: rel 8.830e-01)
+    visible lambda_3 (lift), exact lambda_4 added                  abs err 4.158e-03  rel 3.716e-01  (P_perp part: rel 3.302e-01)
+    visible lambda_3 (lift), lambda_4 = 0   [THE MODEL]            abs err 9.735e-03  rel 8.699e-01  (P_perp part: rel 1.017e+00)
+    lambda_3 = 0 in the Phi equation (source only)                 abs err 3.092e-02  rel 2.763e+00  (P_perp part: rel 2.500e+00)
+    dPhi/dt = 0 (frozen Phi)                                       abs err 1.119e-02  rel 1.000e+00  (P_perp part: rel 1.000e+00)
+    rate function: |X-rate - exact| 6.9e-15 ; |Phi_perp-rate - P_perp(model)| 2.3e-14
+(2b) |d2X/dt2 model - exact| (X,Phi) L=3    abs 9.109e-03  rel 1.921e-02   (|d2X/dt2 exact| 0.4743)
+(2b) |d2X/dt2 model - exact| F0+P           abs 5.092e-02  rel 1.074e-01   (|d2X/dt2 exact| 0.4743)
+(2b) |d2X/dt2 model - exact| F0+delta_H     abs 5.086e-02  rel 1.072e-01   (|d2X/dt2 exact| 0.4743)
+(3) tangent,  1 sweeps: |T| 8.594e-67 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.52e-52 1.55e-142 0.00e+00  after 1.52e-52 1.55e-142 0.00e+00 ; |C(T)| 0.0e+00
+(3) tangent,  2 sweeps: |T| 1.719e-66 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.52e-52 1.55e-142 0.00e+00  after 1.52e-52 1.55e-142 0.00e+00 ; |C(T)| 0.0e+00
+(3) tangent,  3 sweeps: |T| 2.578e-66 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.52e-52 1.55e-142 0.00e+00  after 1.52e-52 1.55e-142 0.00e+00 ; |C(T)| 0.0e+00
+(3) tangent,  6 sweeps: |T| 5.156e-66 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.52e-52 1.55e-142 0.00e+00  after 1.52e-52 1.55e-142 0.00e+00 ; |C(T)| 0.0e+00
+(3) tangent, 12 sweeps: |T| 1.031e-65 ; soft null-block rate |g^1/2 Pdot g^1/2| D/Q/G before 1.52e-52 1.55e-142 0.00e+00  after 1.52e-52 1.55e-142 0.00e+00 ; |C(T)| 0.0e+00
+    same for F0 + delta_H (no Phi): before 9.85e-53 2.76e-142 0.00e+00  after 9.85e-53 2.76e-142 0.00e+00
+    cone min eig D/Q/G: 1.04e-02 1.77e-02 3.52e-02
+(4) Theta parity (X,Phi)+T  |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 1.7e-15   (|Xdot| 0.428 |Phidot| 0.009)
+(4) Theta parity (X,Phi)    |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 1.7e-15   (|Xdot| 0.428 |Phidot| 0.009)
+(4) Theta parity F0+dH+T    |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 0.0e+00   (|Xdot| 0.428 |Phidot| 0.000)
+(4) Theta parity F0+P       |Xdot(Theta y) + conj Xdot(y)| 0.0e+00 ; |Phidot(Theta y) - conj Phidot(y)| 0.0e+00   (|Xdot| 0.428 |Phidot| 0.000)
+(5) Lipschitz quotient |rate(y + s d) - rate(y)|/|s d| for s = 1e-8..1e-2: 1.18e+00 1.18e+00 1.18e+00 1.18e+00 1.18e+00 1.18e+00 1.18e+00
+isometry: cone D  |P_perp adj Pdot(B) - s_P B|/|B| on contraction-free B: 6.8e-17 7.0e-17 8.0e-17  (s_P = 0.25)
+isometry: cone Q  |P_perp adj Pdot(B) - s_P B|/|B| on contraction-free B: 3.7e-17 8.5e-17 4.8e-17  (s_P = 0.25)
+isometry: cone G  |P_perp adj Pdot(B) - s_P B|/|B| on contraction-free B: 2.3e-16 1.4e-16 1.2e-16  (s_P = 1.00)

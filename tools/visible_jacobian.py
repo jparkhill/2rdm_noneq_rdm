@@ -22,6 +22,6 @@ for sname in (sys.argv[1:] or ["Gibbs"]):
         d = dict(static_rate_X=float(torch.linalg.norm(r0[:nx])) * 2, static_rate_phi=float(torch.linalg.norm(r0[nx:])) * 2, max_re=float(gr[0]), n_unstable=int((ev.real > 1e-6).sum()),
                  top_re=[float(x) for x in gr[:6]], max_im=float(np.abs(ev.imag).max()), dim=n)
         out["%s|%s" % (sname, nm)] = d
-        print("%-7s %-14s dim %d: static |dX/dt| %.3e |dPhi/dt| %.3e ; max Re(eig) %+.4f (e-folding %.1f a.u.), %d eigenvalues with Re > 1e-6 ; largest Re: %s ; max |Im| %.2f  (%.0fs)"
+        print("[L=%d rcond=%g] " % (LEVELS, RCOND) + "%-7s %-14s dim %d: static |dX/dt| %.3e |dPhi/dt| %.3e ; max Re(eig) %+.4f (e-folding %.1f a.u.), %d eigenvalues with Re > 1e-6 ; largest Re: %s ; max |Im| %.2f  (%.0fs)"
               % (sname, nm, n, d["static_rate_X"], d["static_rate_phi"], gr[0], 1 / max(gr[0], 1e-300), d["n_unstable"], " ".join("%.3f" % x for x in gr[:6]), d["max_im"], time.time() - t0), flush=True)
 json.dump(out, open("results/visible_jacobian_L%d%s.json" % (LEVELS, "" if RCOND == 1e-8 else "_rc%g" % RCOND), "w"), indent=1)

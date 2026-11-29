@@ -1,0 +1,18 @@
+rank-3 contraction map (784, 3136), rank 784, built in 56s
+visible map: 1 level(s), B (784, 3136), rank 773 (rank C_3 = 773, dim gamma_3 = 3136), smallest kept singular value 1.09e-02 / largest 1.26e+00; built in 3s
+=== ground | f0HT | T=200 dt=0.01 kick=0.30 levels=1 eps=1e-03 sweeps=3
+  t=   0.0 mu=+3.2643 mins +2.11e-07 +3.09e-07 -3.65e-17  dE=+0.00e+00 |phi|=0.0000  (1s)
+  t=  10.0 mu=+3.3729 mins -1.39e-02 -1.40e-02 -1.33e-02  dE=+2.58e-14 |phi|=0.0000  (259s)
+  t=  20.0 mu=+3.1672 mins -3.27e-02 -2.96e-02 -2.94e-02  dE=+3.29e-14 |phi|=0.0000  (699s)
+  t=  30.0 mu=+3.3278 mins -3.79e-02 -2.05e-02 -3.18e-02  dE=+2.66e-15 |phi|=0.0000  (1029s)
+  t=  40.0 mu=+3.2223 mins -4.37e-02 -3.09e-02 -4.76e-02  dE=+3.02e-14 |phi|=0.0000  (1223s)
+  t=  50.0 mu=+3.2747 mins -5.12e-02 -4.29e-02 -4.23e-02  dE=+3.11e-14 |phi|=0.0000  (1394s)
+  t=  60.0 mu=+2.9796 mins -5.05e-02 -5.22e-02 -7.44e-02  dE=+2.58e-14 |phi|=0.0000  (1595s)
+  t=  70.0 mu=+3.1428 mins -7.49e-02 -8.50e-02 -7.95e-02  dE=+1.60e-14 |phi|=0.0000  (1831s)
+  t=  80.0 mu=+3.7977 mins -9.17e-02 -9.60e-02 -1.11e-01  dE=+2.31e-14 |phi|=0.0000  (2048s)
+  t=  90.0 mu=+3.1883 mins -1.34e-01 -1.35e-01 -1.46e-01  dE=+1.78e-14 |phi|=0.0000  (2228s)
+  t= 100.0 mu=+2.4373 mins -1.99e-01 -1.80e-01 -2.29e-01  dE=+1.51e-14 |phi|=0.0000  (2432s)
+  t= 110.0 mu=+3.4009 mins -3.78e-01 -3.37e-01 -4.89e-01  dE=+2.40e-14 |phi|=0.0000  (2620s)
+  t= 120.0 mu=+5.8407 mins -1.21e+00 -1.45e+00 -1.71e+00  dE=+3.11e-14 |phi|=0.0000  (2777s)
+status DIVERGED at t=124.70 ; 2859 s wall ; 0.0357 s per rate evaluation (incl. diagnostics)
+tangent term: 49880 calls, active in 48969, max |T| 7.500e-01

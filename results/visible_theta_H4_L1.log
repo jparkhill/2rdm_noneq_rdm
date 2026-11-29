@@ -1,0 +1,15 @@
+rank-3 contraction map (784, 3136), rank 784, built in 16s
+visible map: 1 level(s), B (784, 3136), rank 773 (rank C_3 = 773, dim gamma_3 = 3136), smallest kept singular value 1.09e-02 / largest 1.26e+00; built in 7s
+ground  (X,Phi)+T      dt=0.0100  |X_back-X_0|/|X_0| 1.54e-09   |phi_back-phi_0|/|phi_0| 5.51e-08   min cone eig at t=10: -1.30e-01   (336s)
+ground  (X,Phi)+T      dt=0.0050  |X_back-X_0|/|X_0| 4.83e-11   |phi_back-phi_0|/|phi_0| 1.73e-09   min cone eig at t=10: -1.30e-01   (740s)
+ground  (X,Phi)        dt=0.0100  |X_back-X_0|/|X_0| 2.89e-11   |phi_back-phi_0|/|phi_0| 3.74e-10   min cone eig at t=10: -1.38e-01   (411s)
+ground  (X,Phi)        dt=0.0100  |X_back-X_0|/|X_0| 2.89e-11   |phi_back-phi_0|/|phi_0| 3.74e-10   min cone eig at t=10: -1.38e-01   (248s)
+ground  (X,Phi)        dt=0.0050  |X_back-X_0|/|X_0| 9.04e-13   |phi_back-phi_0|/|phi_0| 1.17e-11   min cone eig at t=10: -1.38e-01   (441s)
+ground  F0+delta_H+T   dt=0.0100  |X_back-X_0|/|X_0| 2.39e-11   |phi_back-phi_0|/|phi_0| 0.00e+00   min cone eig at t=10: -1.40e-02   (155s)
+ground  F0+delta_H+T   dt=0.0050  |X_back-X_0|/|X_0| 7.49e-13   |phi_back-phi_0|/|phi_0| 0.00e+00   min cone eig at t=10: -1.40e-02   (280s)
+ground  F0+P           dt=0.0100  |X_back-X_0|/|X_0| 2.23e-11   |phi_back-phi_0|/|phi_0| 0.00e+00   min cone eig at t=10: -1.57e-02   (107s)
+ground  F0+P           dt=0.0050  |X_back-X_0|/|X_0| 6.98e-13   |phi_back-phi_0|/|phi_0| 0.00e+00   min cone eig at t=10: -1.57e-02   (233s)
+Gibbs   (X,Phi)+T      dt=0.0100  |X_back-X_0|/|X_0| 3.43e-10   |phi_back-phi_0|/|phi_0| 1.12e-08   min cone eig at t=10: -1.44e-04   (335s)
+Gibbs   (X,Phi)+T      dt=0.0050  |X_back-X_0|/|X_0| 1.07e-11   |phi_back-phi_0|/|phi_0| 3.52e-10   min cone eig at t=10: -1.44e-04   (551s)
+Gibbs   F0+P           dt=0.0100  |X_back-X_0|/|X_0| 2.33e-11   |phi_back-phi_0|/|phi_0| 0.00e+00   min cone eig at t=10: +1.11e-02   (110s)
+Gibbs   F0+P           dt=0.0050  |X_back-X_0|/|X_0| 7.28e-13   |phi_back-phi_0|/|phi_0| 0.00e+00   min cone eig at t=10: +1.11e-02   (213s)

@@ -1,0 +1,2363 @@
+{
+ "headline": "Negative result for the spectrum, with one clean positive at short time. The rank-2 EOM carrying the visible 3-cumulant Phi = C_3[lambda_3] (state (X, Phi_perp), lambda_4 = 0, min-norm lift) plus the tangent-flow term does NOT improve the 200 a.u. dipole spectrum: started exactly from the kicked FCI Gibbs state (kT = 0.5) it diverges at t = 32.3 a.u. (ground state: t = 26.1 a.u.), so it has no 200 a.u. spectrum at all, while F0+P reaches 200 a.u. at Gibbs with spectrum cosine 0.48 and rank 3 with 0.85. The cause is a linear instability of the (X, Phi) flow itself: at the exact Gibbs state its Jacobian has 271 growing modes with largest rate 0.098/a.u. (F0+delta_H: 0.0019/a.u.), on top of a static spurious drift |dPhi/dt| = 0.018; Phi grows secularly and leaves the D/Q/G cones at t = 11.0 a.u. Carrying more Krylov levels (Phi_j = C_3 D_3^j lambda_3) makes it worse (L = 2, 3 diverge at t = 7.2, 8.0 a.u.; growth rates 1.09, 0.72/a.u.), and Stage 1 explains why no small set closes: rank(C_3) = 773 of 784, rank(C_4) = 3112 of 3136, and the Krylov dimension climbs 773 \u2192 1546 \u2192 2309 \u2192 2844 \u2192 2999 \u2192 3024 \u2192 3024 of 3136 (k=3) and 3112 \u2192 4865 \u2192 4865 of 4900 (k=4). The tangent-flow term is reversible and conservative but does not hold positivity (with it the ground-state run still exits the cones at t = 1.5 a.u.; F0+delta_H+T at t = 1.0). What does work: the exact start of Phi makes the short-time response much better than F0+P -- the M_3 sum-rule error falls from 1.3e-02 to 2.9e-04 at Gibbs and from 8.7e-03 to 7.7e-04 at the ground state, R_1 stays exact (6e-07) and the even moments stay at fit noise, the 0-5 a.u. dipole error is 0.0050 vs 0.0088 (Gibbs) -- and energy, traces and time-reversal symmetry are exact to round-off / RK4 order. Cost: the reference implementation takes 0.023 s per evaluation at M=8 against 0.012 s for rank 3 (same GPU, same conditions) and has the same O(M^8) contractions, so the cost target is missed. Extensivity fails through the min-norm contraction projector shared with F0+P.",
+ "figures": [
+  {
+   "path": "dipole_spectrum_Gibbs.png",
+   "title": "Kicked dipole and spectrum, FCI Gibbs state kT=0.5 (primary, mixed row)",
+   "caption": "Top and middle: \u27e8\u03bc_x\u27e9(t) after the wavefunction kick exp(-i 0.3 \u03bc_x), 0\u201350 and 100\u2013200 a.u.; black is exact FCI. A model curve stops where its run diverged; points more than 1.5 a.u. from exact are not drawn. Bottom: Hann-windowed amplitude spectra of the first 200 a.u. (the longest window both baselines reached) with the largest peaks annotated as frequency (amplitude); a model that did not reach the end of that window has no spectrum and is listed in the panel. A good closure overlies the black line in all three panels."
+  },
+  {
+   "path": "dipole_spectrum_ground.png",
+   "title": "Kicked dipole and spectrum, FCI ground state (pure row)",
+   "caption": "Top and middle: \u27e8\u03bc_x\u27e9(t) after the wavefunction kick exp(-i 0.3 \u03bc_x), 0\u201350 and 100\u2013200 a.u.; black is exact FCI. A model curve stops where its run diverged; points more than 1.5 a.u. from exact are not drawn. Bottom: Hann-windowed amplitude spectra of the first 100 a.u. (the longest window both baselines reached) with the largest peaks annotated as frequency (amplitude); a model that did not reach the end of that window has no spectrum and is listed in the panel. A good closure overlies the black line in all three panels."
+  },
+  {
+   "path": "positivity_phi_growth.png",
+   "title": "Cone clearance and growth of the visible variable",
+   "caption": "Top: smallest eigenvalue among D, Q, G along each run (symmetric-log axis, linear within \u00b11e-3); the black exact curve is the clearance to compare with. Bottom: norm of the visible vector \u03c6 (first block = \u03a6_perp) for the (X,\u03a6) runs. Left Gibbs, right ground. Curves end where a run diverged."
+  },
+  {
+   "path": "krylov_dimension.png",
+   "title": "Stage 1: Krylov dimension of the visible space vs iteration (M=8, Gibbs)",
+   "caption": "Dimension of span{(L^T)^j C_k^T, j \u2264 n} divided by the dimension of the packed Hermitian \u03b3_k space (3136 for k=3, 4900 for k=4). n=0 is rank(C_k). A small closed visible space would plateau low; all three curves climb to near 1."
+  }
+ ],
+ "tables": [
+  {
+   "title": "Stage 1 visibility diagnostics and RHS cost (H4/STO-3G, M=8, N=4; FCI Gibbs kT=0.5)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "quantity",
+     "unit": "",
+     "definition": "What was measured. C_k is the linear map from \u03b3_k to its contribution to d\u03b3_{k-1}/dt (Wick list). Krylov dim = dimension of span{(L^T)^j C_k^T} after j iterations, L the stated generator. Spaces are Hermitian antisymmetric tensors packed on sorted index tuples (real dimension C(M,k)\u00b2)."
+    },
+    {
+     "key": "value",
+     "label": "value",
+     "unit": "count or s",
+     "definition": "Measured value: a rank, a list of dimensions per iteration, a fraction, or seconds per right-hand-side evaluation on the RTX 3090."
+    },
+    {
+     "key": "of",
+     "label": "reference",
+     "unit": "count or s",
+     "definition": "For ranks: the output-space dimension (the maximum possible rank). For Krylov rows: the full dimension of the \u03b3_k space. For timings: the rank-3 time under the same conditions."
+    },
+    {
+     "key": "note",
+     "label": "note",
+     "unit": "",
+     "definition": "Context for reading the row."
+    }
+   ],
+   "rows": [
+    {
+     "item": "rank(C_3) (\u03b33 \u2192 d\u03b32/dt), tol 1e-8",
+     "value": 773,
+     "of": 784,
+     "note": "domain dim 3136; rank/domain 0.246"
+    },
+    {
+     "item": "rank(C_4) (\u03b34 \u2192 d\u03b33/dt), tol 1e-8",
+     "value": 3112,
+     "of": 3136,
+     "note": "domain dim 4900; rank/domain 0.635"
+    },
+    {
+     "item": "Krylov dim vs iteration, k=3, J_3 (closed rank-3 flow, lambda_4=0, linearised at Gibbs)",
+     "value": "773 \u2192 1546 \u2192 2309 \u2192 2844 \u2192 2999 \u2192 3024 \u2192 3024",
+     "of": 3136,
+     "note": "saturates at 96.4% of the full space after 5 iteration(s)"
+    },
+    {
+     "item": "Krylov dim vs iteration, k=3, D_3 (bare exact drift)",
+     "value": "773 \u2192 1546 \u2192 2309 \u2192 2836 \u2192 2991 \u2192 3011 \u2192 3011",
+     "of": 3136,
+     "note": "saturates at 96.0% of the full space after 5 iteration(s)"
+    },
+    {
+     "item": "Krylov dim vs iteration, k=4, L_4 = exact -i[H,.] (gamma_5 = 0 at N = 4)",
+     "value": "3112 \u2192 4865 \u2192 4865",
+     "of": 4900,
+     "note": "saturates at 99.3% of the full space after 1 iteration(s)"
+    },
+    {
+     "item": "visible fraction of exact |\u03bb3|\u00b2 / |\u03bb4|\u00b2, ground",
+     "value": "0.655 / 0.327",
+     "of": 1,
+     "note": "|\u03bb3| 0.067, |\u03bb4| 0.011 (packed norms)"
+    },
+    {
+     "item": "visible fraction of exact |\u03bb3|\u00b2 / |\u03bb4|\u00b2, kicked ground",
+     "value": "0.665 / 0.349",
+     "of": 1,
+     "note": "|\u03bb3| 0.067, |\u03bb4| 0.011 (packed norms)"
+    },
+    {
+     "item": "visible fraction of exact |\u03bb3|\u00b2 / |\u03bb4|\u00b2, Gibbs kT=0.5",
+     "value": "0.504 / 0.411",
+     "of": 1,
+     "note": "|\u03bb3| 0.032, |\u03bb4| 0.015 (packed norms)"
+    },
+    {
+     "item": "visible fraction of exact |\u03bb3|\u00b2 / |\u03bb4|\u00b2, kicked Gibbs kT=0.5",
+     "value": "0.531 / 0.433",
+     "of": 1,
+     "note": "|\u03bb3| 0.032, |\u03bb4| 0.015 (packed norms)"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: rank 3 (rate_herm, CUDA graph)",
+     "value": 0.0123,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.00"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: F0+P (eager)",
+     "value": 0.0124,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.00"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: F0+delta_H (graph)",
+     "value": 0.00302,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 0.24"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: F0+delta_H+T (graph)",
+     "value": 0.00904,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 0.73"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: (X,Phi) L=1 (graph)",
+     "value": 0.0167,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.35"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: (X,Phi)+T L=1 (graph)",
+     "value": 0.0224,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.82"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: rank 3 (rate_herm, CUDA graph)",
+     "value": 0.0124,
+     "of": 0.0124,
+     "note": "ratio to rank 3: 1.00"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: F0+P (eager)",
+     "value": 0.0116,
+     "of": 0.0124,
+     "note": "ratio to rank 3: 0.94"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: F0+delta_H (graph)",
+     "value": 0.00304,
+     "of": 0.0124,
+     "note": "ratio to rank 3: 0.25"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: F0+delta_H+T (graph)",
+     "value": 0.00742,
+     "of": 0.0124,
+     "note": "ratio to rank 3: 0.60"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: (X,Phi) L=1 (graph)",
+     "value": 0.0168,
+     "of": 0.0124,
+     "note": "ratio to rank 3: 1.35"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: (X,Phi)+T L=1 (graph)",
+     "value": 0.0227,
+     "of": 0.0124,
+     "note": "ratio to rank 3: 1.82"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: (X,Phi) L=2 (graph)",
+     "value": 0.0167,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.36"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: (X,Phi)+T L=2 (graph)",
+     "value": 0.0221,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.80"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: (X,Phi) L=2 (graph)",
+     "value": 0.0168,
+     "of": 0.0124,
+     "note": "ratio to rank 3: 1.35"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: (X,Phi)+T L=2 (graph)",
+     "value": 0.022,
+     "of": 0.0124,
+     "note": "ratio to rank 3: 1.77"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: (X,Phi) L=3 (graph)",
+     "value": 0.0168,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.37"
+    },
+    {
+     "item": "s per RHS, M=8, kicked ground: (X,Phi)+T L=3 (graph)",
+     "value": 0.022,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.79"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: (X,Phi) L=3 (graph)",
+     "value": 0.0168,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.36"
+    },
+    {
+     "item": "s per RHS, M=8, kicked Gibbs: (X,Phi)+T L=3 (graph)",
+     "value": 0.0229,
+     "of": 0.0123,
+     "note": "ratio to rank 3: 1.86"
+    },
+    {
+     "item": "synthetic M=8: \u03a6-equation total (core+dsep+C3+lift)",
+     "value": 0.0481,
+     "of": 0.0342,
+     "note": "core 0.0332, dsep 0.0065, C3 0.0020, lift 0.0063 s; ratio to rank 3 1.41"
+    },
+    {
+     "item": "synthetic M=10: \u03a6-equation total (core+dsep+C3+lift)",
+     "value": 0.0532,
+     "of": 0.0422,
+     "note": "core 0.0381, dsep 0.0065, C3 0.0036, lift 0.0049 s; ratio to rank 3 1.26"
+    },
+    {
+     "item": "synthetic M=12: \u03a6-equation total (core+dsep+C3+lift)",
+     "value": 0.138,
+     "of": 0.103,
+     "note": "core 0.1030, dsep 0.0135, C3 0.0082, lift 0.0137 s; ratio to rank 3 1.35"
+    },
+    {
+     "item": "synthetic M=14: \u03a6-equation total (core+dsep+C3+lift)",
+     "value": 0.397,
+     "of": 0.312,
+     "note": "core 0.3118, dsep 0.0326, C3 0.0201, lift 0.0328 s; ratio to rank 3 1.28"
+    },
+    {
+     "item": "synthetic M=16: \u03a6-equation total (core+dsep+C3+lift)",
+     "value": 0.881,
+     "of": 0.697,
+     "note": "core 0.6997, dsep 0.0695, C3 0.0395, lift 0.0728 s; ratio to rank 3 1.27"
+    },
+    {
+     "item": "effective exponent M=8\u219210",
+     "value": "(X,\u03a6) 0.45",
+     "of": "rank 3 0.94",
+     "note": "d log t / d log M between the two sizes"
+    },
+    {
+     "item": "effective exponent M=10\u219212",
+     "value": "(X,\u03a6) 5.25",
+     "of": "rank 3 4.89",
+     "note": "d log t / d log M between the two sizes"
+    },
+    {
+     "item": "effective exponent M=12\u219214",
+     "value": "(X,\u03a6) 6.84",
+     "of": "rank 3 7.19",
+     "note": "d log t / d log M between the two sizes"
+    },
+    {
+     "item": "effective exponent M=14\u219216",
+     "value": "(X,\u03a6) 5.97",
+     "of": "rank 3 6.03",
+     "note": "d log t / d log M between the two sizes"
+    }
+   ],
+   "notes": "Tolerance for all ranks/dimensions: singular value > 1e-8 \u00d7 largest. k=3 generators: J_3 = Jacobian of the closed \u03bb4=0 rank-3 flow at the Gibbs \u03b33 (5-point stencil, exact for a quartic) and D_3 = bare exact drift. k=4: exact \u2212i[H,\u00b7] (\u03b35=0 at N=4, \u03b34 \u2245 \u03c1). Timings: complex128, CUDA graphs, best of several; the synthetic rows use random tensors as in docs/RANK3-PROPAGATION.md and exclude the O(M^6) F0 part."
+  },
+  {
+   "title": "200 a.u. kicked propagation summary (kick exp(-i 0.3 \u03bc_x) on the FCI state; no bath)",
+   "columns": [
+    {
+     "key": "state",
+     "label": "state",
+     "unit": "",
+     "definition": "Initial state before the kick exp(-i 0.3 \u03bc_x): FCI Gibbs state kT=0.5 (mixed, primary) or FCI ground state (pure)."
+    },
+    {
+     "key": "model",
+     "label": "model",
+     "unit": "",
+     "definition": "Equation propagated. exact = FCI density matrix; F0+P = rank-2 \u03bb3=0 flow with min-norm contraction correction; rank 3 = \u03bb4=0 flow; (X,\u03a6)+T = new EOM with L Krylov levels and the tangent-flow term T; ablations as labelled."
+    },
+    {
+     "key": "status",
+     "label": "status",
+     "unit": "",
+     "definition": "ok = ran 200 a.u.; DIVERGED = |\u03b32| exceeded 10\u00d7 its initial norm or became non-finite (time given)."
+    },
+    {
+     "key": "rms0",
+     "label": "dipole rms err 0\u20135",
+     "unit": "a.u.",
+     "definition": "Root-mean-square of \u27e8\u03bc_x\u27e9_model(t) \u2212 \u27e8\u03bc_x\u27e9_exact(t) over the first 5 a.u. (added: the window in which the exact start still dominates)."
+    },
+    {
+     "key": "rms1",
+     "label": "dipole rms err 0\u201325",
+     "unit": "a.u.",
+     "definition": "Root-mean-square of \u27e8\u03bc_x\u27e9_model(t) \u2212 \u27e8\u03bc_x\u27e9_exact(t) over 0\u201325 a.u. (samples every 0.1 a.u.). Blank if the run ended before the window closed."
+    },
+    {
+     "key": "rms2",
+     "label": "dipole rms err 25\u201350",
+     "unit": "a.u.",
+     "definition": "Same over 25\u201350 a.u."
+    },
+    {
+     "key": "rms3",
+     "label": "dipole rms err 100\u2013200",
+     "unit": "a.u.",
+     "definition": "Same over 100\u2013200 a.u."
+    },
+    {
+     "key": "cos",
+     "label": "spectrum cosine",
+     "unit": "",
+     "definition": "Normalised inner product of the model and exact amplitude spectra over 0.1\u20131.5 Ha (200 a.u. Hann window, 8\u00d7 zero padding). 1 = identical shape."
+    },
+    {
+     "key": "cos100",
+     "label": "spectrum cosine, 100 a.u. window",
+     "unit": "",
+     "definition": "Same from the first 100 a.u. only (resolution 0.126 Ha), available for every run that reached t = 100; used where a model did not reach 200 a.u."
+    },
+    {
+     "key": "tr1",
+     "label": "max |Tr \u03b31 \u2212 N|",
+     "unit": "",
+     "definition": "Largest deviation of the 1-RDM trace from N=4 over the run."
+    },
+    {
+     "key": "tr2",
+     "label": "max |Tr \u03b32 \u2212 N(N\u22121)|",
+     "unit": "",
+     "definition": "Largest deviation of \u03a3_pv \u03b32[p,v,p,v] from 12 over the run."
+    },
+    {
+     "key": "minD",
+     "label": "min eig D",
+     "unit": "",
+     "definition": "Smallest eigenvalue over the run of D = \u03b32 on sorted pairs (28\u00d728). Compare with the exact row (the exact clearance), not with zero."
+    },
+    {
+     "key": "minQ",
+     "label": "min eig Q",
+     "unit": "",
+     "definition": "Same for the two-hole matrix Q."
+    },
+    {
+     "key": "minG",
+     "label": "min eig G",
+     "unit": "",
+     "definition": "Same for the particle-hole matrix G (64\u00d764)."
+    },
+    {
+     "key": "dE",
+     "label": "max |E(t) \u2212 E(0)|",
+     "unit": "Ha",
+     "definition": "Largest energy drift, E = \u03a3 h \u03b31 + \u00bc \u03a3 V \u03b32."
+    },
+    {
+     "key": "t_exit",
+     "label": "first t with eig < \u22121e-3",
+     "unit": "a.u.",
+     "definition": "First diagnostic time (every 0.5 a.u.) at which any of D, Q, G has an eigenvalue below \u22121e-3; blank = never."
+    },
+    {
+     "key": "thX",
+     "label": "\u0398 round-trip |\u0394X|/|X|",
+     "unit": "",
+     "definition": "10 a.u. forward, \u0398, 10 a.u., \u0398: relative distance of X from its start, at the smaller of the two step sizes run."
+    },
+    {
+     "key": "thPhi",
+     "label": "\u0398 round-trip |\u0394\u03c6|/|\u03c6|",
+     "unit": "",
+     "definition": "Same for the visible vector \u03c6 (0 for models without \u03c6)."
+    },
+    {
+     "key": "peaks",
+     "label": "spectrum peaks, 200 a.u. window: \u03c9 (amplitude)",
+     "unit": "Ha (a.u.)",
+     "definition": "Five largest local maxima of the 200 a.u. amplitude spectrum in 0.2\u20131.5 Ha, frequency and amplitude; empty if the run did not reach 200 a.u."
+    },
+    {
+     "key": "peaks100",
+     "label": "spectrum peaks, 100 a.u. window: \u03c9 (amplitude)",
+     "unit": "Ha (a.u.)",
+     "definition": "Same from the first 100 a.u.; empty if the run did not reach 100 a.u."
+    }
+   ],
+   "rows": [
+    {
+     "state": "Gibbs",
+     "model": "exact FCI",
+     "status": "ok",
+     "rms0": 0.0,
+     "rms1": 0.0,
+     "rms2": 0.0,
+     "rms3": 0.0,
+     "cos": 1.0,
+     "cos100": 1.0,
+     "tr1": 1.73e-14,
+     "tr2": 4.97e-14,
+     "minD": 0.0104,
+     "minQ": 0.0177,
+     "minG": 0.0352,
+     "dE": 6.22e-14,
+     "t_exit": null,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "0.820 (0.165); 0.444 (0.072); 0.542 (0.042); 0.632 (0.034); 0.899 (0.033)",
+     "peaks100": "0.816 (0.176); 0.463 (0.073); 0.996 (0.024); 0.636 (0.021); 1.483 (0.003)"
+    },
+    {
+     "state": "Gibbs",
+     "model": "F0+P (rank 2, \u03bb3=0)",
+     "status": "ok",
+     "rms0": 0.00878,
+     "rms1": 0.0662,
+     "rms2": 0.276,
+     "rms3": 0.196,
+     "cos": 0.484,
+     "cos100": 0.634,
+     "tr1": 1.33e-14,
+     "tr2": 3.91e-14,
+     "minD": -0.00103,
+     "minQ": 0.00555,
+     "minG": 0.0139,
+     "dE": 0.000188,
+     "t_exit": 69.0,
+     "thX": 7.28e-13,
+     "thPhi": 0.0,
+     "peaks": "0.907 (0.155); 0.569 (0.055); 0.703 (0.050); 0.761 (0.044); 0.444 (0.041)",
+     "peaks100": "0.910 (0.151); 0.738 (0.070); 0.628 (0.047); 0.486 (0.027); 0.377 (0.017)"
+    },
+    {
+     "state": "Gibbs",
+     "model": "rank 3 (\u03bb4=0)",
+     "status": "ok",
+     "rms0": 0.00213,
+     "rms1": 0.0247,
+     "rms2": 0.131,
+     "rms3": 0.214,
+     "cos": 0.85,
+     "cos100": 0.96,
+     "tr1": 3.58e-12,
+     "tr2": 1.07e-11,
+     "minD": 0.00432,
+     "minQ": 0.00667,
+     "minG": 0.033,
+     "dE": 0.0015,
+     "t_exit": null,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "0.801 (0.120); 0.467 (0.047); 0.934 (0.044); 0.365 (0.028); 0.608 (0.025)",
+     "peaks100": "0.800 (0.145); 0.455 (0.044); 0.604 (0.023); 1.075 (0.008); 1.412 (0.001)"
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,\u03a6)+T, L=1 [new EOM]",
+     "status": "DIVERGED at t=32.30 (stopped at t=32.3)",
+     "rms0": 0.00502,
+     "rms1": 0.0995,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 3.55e-15,
+     "tr2": 1.07e-14,
+     "minD": -4.6,
+     "minQ": -4.13,
+     "minG": -6.77,
+     "dE": 3.02e-14,
+     "t_exit": 11.0,
+     "thX": 1.07e-11,
+     "thPhi": 3.52e-10,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,\u03a6)+T, L=2",
+     "status": "DIVERGED at t=7.20 (stopped at t=7.2)",
+     "rms0": 0.00958,
+     "rms1": null,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 3.55e-15,
+     "tr2": 1.07e-14,
+     "minD": -4.57,
+     "minQ": -4.5,
+     "minG": -7.83,
+     "dE": 2.31e-14,
+     "t_exit": 4.0,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,\u03a6)+T, L=3",
+     "status": "DIVERGED at t=8.00 (stopped at t=8.0)",
+     "rms0": 0.0282,
+     "rms1": null,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 8.88e-16,
+     "tr2": 3.55e-15,
+     "minD": -5.1,
+     "minQ": -5.29,
+     "minG": -10.7,
+     "dE": 2.31e-14,
+     "t_exit": 3.0,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,\u03a6) L=1, no T [ablation]",
+     "status": "DIVERGED at t=32.90 (stopped at t=32.9)",
+     "rms0": 0.00502,
+     "rms1": 0.131,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 2.66e-15,
+     "tr2": 7.11e-15,
+     "minD": -3.43,
+     "minQ": -3.23,
+     "minG": -6.44,
+     "dE": 2.84e-14,
+     "t_exit": 7.0,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,\u03a6)+T L=1 + frozen hidden \u03bb3(0) [diagnostic]",
+     "status": "DIVERGED at t=44.00 (stopped at t=44.0)",
+     "rms0": 0.00321,
+     "rms1": 0.0713,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 3.55e-15,
+     "tr2": 1.07e-14,
+     "minD": -6.53,
+     "minQ": -6.15,
+     "minG": -15.0,
+     "dE": 3.02e-14,
+     "t_exit": 15.5,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,\u03a6)+T L=1, lift rcond 0.03 [variant]",
+     "status": "DIVERGED at t=81.60 (stopped at t=81.6)",
+     "rms0": 0.00449,
+     "rms1": 0.086,
+     "rms2": 0.186,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 4.44e-15,
+     "tr2": 1.42e-14,
+     "minD": -5.06,
+     "minQ": -5.62,
+     "minG": -8.92,
+     "dE": 4.53e-14,
+     "t_exit": 30.5,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,\u03a6)+T L=3, lift rcond 0.03 [variant]",
+     "status": "DIVERGED at t=71.90 (stopped at t=71.9)",
+     "rms0": 0.00329,
+     "rms1": 0.0345,
+     "rms2": 0.217,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 2.22e-15,
+     "tr2": 7.11e-15,
+     "minD": -4.38,
+     "minQ": -4.15,
+     "minG": -7.02,
+     "dE": 3.02e-14,
+     "t_exit": 32.5,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "Gibbs",
+     "model": "exact oscillation rms in each window (scale for the rms errors)",
+     "status": "",
+     "rms0": 0.197,
+     "rms1": 0.184,
+     "rms2": 0.134,
+     "rms3": 0.126
+    },
+    {
+     "state": "ground",
+     "model": "exact FCI",
+     "status": "ok",
+     "rms0": 0.0,
+     "rms1": 0.0,
+     "rms2": 0.0,
+     "rms3": 0.0,
+     "cos": 1.0,
+     "cos100": 1.0,
+     "tr1": 6.31e-13,
+     "tr2": 1.89e-12,
+     "minD": 9e-10,
+     "minQ": 1.85e-09,
+     "minG": -4.11e-16,
+     "dE": 8.93e-13,
+     "t_exit": null,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "0.381 (0.146); 1.492 (0.023); 0.542 (0.017); 1.162 (0.009); 0.938 (0.006)",
+     "peaks100": "0.384 (0.146); 1.491 (0.023); 0.534 (0.016); 1.161 (0.013); 0.777 (0.006)"
+    },
+    {
+     "state": "ground",
+     "model": "F0+P (rank 2, \u03bb3=0)",
+     "status": "DIVERGED at t=133.10 (stopped at t=133.1)",
+     "rms0": 0.0124,
+     "rms1": 0.0382,
+     "rms2": 0.104,
+     "rms3": null,
+     "cos": null,
+     "cos100": 0.788,
+     "tr1": 2.13e-14,
+     "tr2": 6.22e-14,
+     "minD": -9.34,
+     "minQ": -9.45,
+     "minG": -10.4,
+     "dE": 0.064,
+     "t_exit": 0.5,
+     "thX": 6.98e-13,
+     "thPhi": 0.0,
+     "peaks": "",
+     "peaks100": "0.471 (0.136); 0.384 (0.118); 0.879 (0.041); 1.397 (0.024); 0.753 (0.017)"
+    },
+    {
+     "state": "ground",
+     "model": "rank 3 (\u03bb4=0)",
+     "status": "DIVERGED at t=106.00 (stopped at t=106.0)",
+     "rms0": 0.000502,
+     "rms1": 0.00255,
+     "rms2": 0.0253,
+     "rms3": null,
+     "cos": null,
+     "cos100": 0.877,
+     "tr1": 1.59e-12,
+     "tr2": 4.76e-12,
+     "minD": -1.77,
+     "minQ": -1.77,
+     "minG": -2.64,
+     "dE": 0.18,
+     "t_exit": 2.5,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": "0.439 (0.090); 0.369 (0.083); 0.228 (0.026); 0.738 (0.022); 0.643 (0.015)"
+    },
+    {
+     "state": "ground",
+     "model": "(X,\u03a6)+T, L=1 [new EOM]",
+     "status": "DIVERGED at t=26.10 (stopped at t=26.1)",
+     "rms0": 0.00816,
+     "rms1": 0.508,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 9.77e-15,
+     "tr2": 2.84e-14,
+     "minD": -9.97,
+     "minQ": -10.7,
+     "minG": -15.0,
+     "dE": 6.48e-14,
+     "t_exit": 1.5,
+     "thX": 4.83e-11,
+     "thPhi": 1.73e-09,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "ground",
+     "model": "(X,\u03a6)+T, L=2",
+     "status": "DIVERGED at t=9.10 (stopped at t=9.1)",
+     "rms0": 0.000412,
+     "rms1": null,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 4.44e-15,
+     "tr2": 1.24e-14,
+     "minD": -9.0,
+     "minQ": -8.83,
+     "minG": -11.7,
+     "dE": 6.13e-14,
+     "t_exit": 2.0,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "ground",
+     "model": "(X,\u03a6)+T, L=3",
+     "status": "DIVERGED at t=6.30 (stopped at t=6.3)",
+     "rms0": 0.0121,
+     "rms1": null,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 7.11e-15,
+     "tr2": 2.13e-14,
+     "minD": -4.37,
+     "minQ": -4.94,
+     "minG": -9.26,
+     "dE": 4.17e-14,
+     "t_exit": 1.5,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "ground",
+     "model": "(X,\u03a6) L=1, no T [ablation]",
+     "status": "DIVERGED at t=24.90 (stopped at t=24.9)",
+     "rms0": 0.0111,
+     "rms1": null,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 7.11e-15,
+     "tr2": 2.13e-14,
+     "minD": -6.49,
+     "minQ": -6.51,
+     "minG": -10.4,
+     "dE": 5.86e-14,
+     "t_exit": 1.0,
+     "thX": 9.04e-13,
+     "thPhi": 1.17e-11,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "ground",
+     "model": "F0+\u03b4_H+T, no \u03a6 [ablation]",
+     "status": "DIVERGED at t=124.70 (stopped at t=124.7)",
+     "rms0": 0.0029,
+     "rms1": 0.0419,
+     "rms2": 0.105,
+     "rms3": null,
+     "cos": null,
+     "cos100": 0.68,
+     "tr1": 1.24e-14,
+     "tr2": 3.55e-14,
+     "minD": -9.55,
+     "minQ": -9.9,
+     "minG": -9.32,
+     "dE": 5.6e-14,
+     "t_exit": 1.0,
+     "thX": 7.49e-13,
+     "thPhi": 0.0,
+     "peaks": "",
+     "peaks100": "0.479 (0.160); 0.369 (0.104); 0.894 (0.061); 1.389 (0.026); 0.235 (0.010)"
+    },
+    {
+     "state": "ground",
+     "model": "(X,\u03a6)+T L=1 + frozen hidden \u03bb3(0) [diagnostic]",
+     "status": "DIVERGED at t=26.30 (stopped at t=26.3)",
+     "rms0": 0.016,
+     "rms1": 0.367,
+     "rms2": null,
+     "rms3": null,
+     "cos": null,
+     "cos100": null,
+     "tr1": 6.22e-15,
+     "tr2": 2.13e-14,
+     "minD": -7.83,
+     "minQ": -7.81,
+     "minG": -10.1,
+     "dE": 6.22e-14,
+     "t_exit": 2.0,
+     "thX": null,
+     "thPhi": null,
+     "peaks": "",
+     "peaks100": ""
+    },
+    {
+     "state": "ground",
+     "model": "exact oscillation rms in each window (scale for the rms errors)",
+     "status": "",
+     "rms0": 0.0406,
+     "rms1": 0.102,
+     "rms2": 0.105,
+     "rms3": 0.106
+    }
+   ],
+   "notes": "All spectra from the same bath-free FCI states with identical sampling, window and padding. Rank-2 flows RK4 dt as launched (0.01 or 0.02; both agree to the printed digits over 20 a.u.), rank 3 dt = 0.02 with symmetry projection. \u0398 round trips at dt = 0.01 and 0.005 (the smaller is shown; both are in the method section)."
+  },
+  {
+   "title": "Short-time sum rules R_n = d\u207fr/dt\u207f(0) of the dipole linear response (tools/sumrules.py protocol)",
+   "columns": [
+    {
+     "key": "state",
+     "label": "state",
+     "unit": "",
+     "definition": "Exact FCI state the \u00b11e-3 kicks are applied to."
+    },
+    {
+     "key": "protocol",
+     "label": "fit protocol",
+     "unit": "",
+     "definition": "long: RK4 dt=2e-3, 0.4 a.u. window, degree-10 fit. short: dt=1e-4, 0.02 a.u. window, degree-7 fit. The same protocol is applied to every model in a row group."
+    },
+    {
+     "key": "model",
+     "label": "model",
+     "unit": "",
+     "definition": "Flow propagated from the exact RDMs (and exact \u03c6) of each kicked state; 'exact traj (fit)' is the exact trajectory through the same fit (the fit's own resolution)."
+    },
+    {
+     "key": "R1",
+     "label": "R_1",
+     "unit": "relative error",
+     "definition": "Relative error |R_n \u2212 R_n^exact|/|R_n^exact| of the odd moment (R_1 = f-sum rule M_1, R_3 = M_3, R_5 = M_5), exact value from commutators."
+    },
+    {
+     "key": "R2",
+     "label": "R_2",
+     "unit": "absolute (exact 0)",
+     "definition": "Value of the even moment, which is exactly zero for a stationary real state; nonzero = broken time reversal or fit noise (\u22641e-4)."
+    },
+    {
+     "key": "R3",
+     "label": "R_3",
+     "unit": "relative error",
+     "definition": "Relative error |R_n \u2212 R_n^exact|/|R_n^exact| of the odd moment (R_1 = f-sum rule M_1, R_3 = M_3, R_5 = M_5), exact value from commutators."
+    },
+    {
+     "key": "R4",
+     "label": "R_4",
+     "unit": "absolute (exact 0)",
+     "definition": "Value of the even moment, which is exactly zero for a stationary real state; nonzero = broken time reversal or fit noise (\u22641e-4)."
+    },
+    {
+     "key": "R5",
+     "label": "R_5",
+     "unit": "relative error",
+     "definition": "Relative error |R_n \u2212 R_n^exact|/|R_n^exact| of the odd moment (R_1 = f-sum rule M_1, R_3 = M_3, R_5 = M_5), exact value from commutators."
+    }
+   ],
+   "rows": [
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "exact traj (fit)",
+     "R1": 6.13e-07,
+     "R2": 9.84e-09,
+     "R3": 1.6e-06,
+     "R4": 4.12e-05,
+     "R5": 0.00206
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "(X,Phi)+T L=1",
+     "R1": 6.13e-07,
+     "R2": 9.89e-09,
+     "R3": 0.000295,
+     "R4": 4.28e-05,
+     "R5": 0.00646
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "(X,Phi) L=1",
+     "R1": 6.13e-07,
+     "R2": 9.89e-09,
+     "R3": 0.000295,
+     "R4": 4.28e-05,
+     "R5": 0.00646
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "F0+P",
+     "R1": 6.13e-07,
+     "R2": -1.07e-09,
+     "R3": 0.013,
+     "R4": -2.12e-06,
+     "R5": 0.0205
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "F0+delta_H",
+     "R1": 6.13e-07,
+     "R2": 1.61e-09,
+     "R3": 0.013,
+     "R4": 1.32e-05,
+     "R5": 0.0198
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "F0+delta_H+T",
+     "R1": 6.13e-07,
+     "R2": 1.61e-09,
+     "R3": 0.013,
+     "R4": 1.32e-05,
+     "R5": 0.0198
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "rank 3",
+     "R1": 0.000972,
+     "R2": -3.95e-09,
+     "R3": 0.00432,
+     "R4": -2.28e-05,
+     "R5": 0.033
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "rank 3+P",
+     "R1": 6.13e-07,
+     "R2": -3.5e-09,
+     "R3": 0.000382,
+     "R4": -2.33e-05,
+     "R5": 0.0148
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "exact traj (fit)",
+     "R1": 6.08e-07,
+     "R2": 6.18e-06,
+     "R3": 0.00272,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "(X,Phi)+T L=1",
+     "R1": 6.13e-07,
+     "R2": -2.2e-07,
+     "R3": 8.19e-05,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "(X,Phi) L=1",
+     "R1": 6.13e-07,
+     "R2": -2.2e-07,
+     "R3": 8.19e-05,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "F0+P",
+     "R1": 6.12e-07,
+     "R2": 4.65e-07,
+     "R3": 0.0134,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "F0+delta_H",
+     "R1": 6.13e-07,
+     "R2": -1.85e-07,
+     "R3": 0.0129,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "F0+delta_H+T",
+     "R1": 6.13e-07,
+     "R2": -1.85e-07,
+     "R3": 0.0129,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "rank 3",
+     "R1": 0.000972,
+     "R2": -1.26e-07,
+     "R3": 0.00446,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "rank 3+P",
+     "R1": 6.13e-07,
+     "R2": -4.69e-07,
+     "R3": 7.22e-05,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "exact traj (fit)",
+     "R1": 3.47e-07,
+     "R2": 2.11e-07,
+     "R3": 5.14e-05,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "(X,Phi)+T L=1",
+     "R1": 3.43e-07,
+     "R2": -2.54e-10,
+     "R3": 0.000775,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "(X,Phi) L=1",
+     "R1": 3.43e-07,
+     "R2": -1.42e-09,
+     "R3": 0.00329,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "F0+P",
+     "R1": 3.43e-07,
+     "R2": -1.25e-09,
+     "R3": 0.00874,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "F0+delta_H",
+     "R1": 3.43e-07,
+     "R2": 5.61e-09,
+     "R3": 0.00874,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "F0+delta_H+T",
+     "R1": 3.43e-07,
+     "R2": -7.87e-09,
+     "R3": 0.0194,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "rank 3",
+     "R1": 0.00125,
+     "R2": 1.22e-08,
+     "R3": 0.0099,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "rank 3+P",
+     "R1": 3.43e-07,
+     "R2": -1.3e-08,
+     "R3": 0.000187,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "exact traj (fit)",
+     "R1": 3.16e-07,
+     "R2": -4.29e-06,
+     "R3": 0.0118,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "(X,Phi)+T L=1",
+     "R1": 3.42e-07,
+     "R2": -3.79e-07,
+     "R3": 0.0014,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "(X,Phi) L=1",
+     "R1": 3.43e-07,
+     "R2": 2.07e-07,
+     "R3": 0.00274,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "F0+P",
+     "R1": 3.42e-07,
+     "R2": -6.45e-07,
+     "R3": 0.0101,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "F0+delta_H",
+     "R1": 3.42e-07,
+     "R2": -1.13e-07,
+     "R3": 0.00872,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "F0+delta_H+T",
+     "R1": 3.42e-07,
+     "R2": 5.84e-08,
+     "R3": 0.0198,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "rank 3",
+     "R1": 0.00125,
+     "R2": -9.78e-07,
+     "R3": 0.00799,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "rank 3+P",
+     "R1": 3.44e-07,
+     "R2": 6.2e-07,
+     "R3": 0.00105,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "exact traj (fit)",
+     "R1": 6.13e-07,
+     "R2": 8.89e-09,
+     "R3": 1.48e-06,
+     "R4": 3.23e-05,
+     "R5": 0.00162
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "(X,Phi)+T L=2",
+     "R1": 6.13e-07,
+     "R2": -3.63e-09,
+     "R3": 0.000543,
+     "R4": -1.93e-05,
+     "R5": 0.0209
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "(X,Phi) L=2",
+     "R1": 6.13e-07,
+     "R2": -3.63e-09,
+     "R3": 0.000543,
+     "R4": -1.93e-05,
+     "R5": 0.0209
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "exact traj (fit)",
+     "R1": 6.08e-07,
+     "R2": 5.67e-06,
+     "R3": 0.0023,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "(X,Phi)+T L=2",
+     "R1": 6.12e-07,
+     "R2": 5.48e-07,
+     "R3": 0.000964,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "(X,Phi) L=2",
+     "R1": 6.12e-07,
+     "R2": 5.48e-07,
+     "R3": 0.000964,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "exact traj (fit)",
+     "R1": 3.47e-07,
+     "R2": 2.1e-07,
+     "R3": 5.13e-05,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "(X,Phi)+T L=2",
+     "R1": 3.43e-07,
+     "R2": 5.02e-09,
+     "R3": 0.000277,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "(X,Phi) L=2",
+     "R1": 3.43e-07,
+     "R2": -5.69e-11,
+     "R3": 0.0014,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "exact traj (fit)",
+     "R1": 3.17e-07,
+     "R2": -4.29e-06,
+     "R3": 0.0122,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "(X,Phi)+T L=2",
+     "R1": 3.44e-07,
+     "R2": 2.37e-07,
+     "R3": 0.000996,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "(X,Phi) L=2",
+     "R1": 3.43e-07,
+     "R2": 1.52e-08,
+     "R3": 0.00142,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "exact traj (fit)",
+     "R1": 6.13e-07,
+     "R2": 8.89e-09,
+     "R3": 1.48e-06,
+     "R4": 3.23e-05,
+     "R5": 0.00162
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "(X,Phi)+T L=3",
+     "R1": 6.13e-07,
+     "R2": -2.91e-09,
+     "R3": 0.00046,
+     "R4": -1.12e-05,
+     "R5": 0.0175
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "long",
+     "model": "(X,Phi) L=3",
+     "R1": 6.13e-07,
+     "R2": -2.91e-09,
+     "R3": 0.00046,
+     "R4": -1.12e-05,
+     "R5": 0.0175
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "exact traj (fit)",
+     "R1": 6.08e-07,
+     "R2": 5.67e-06,
+     "R3": 0.0023,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "(X,Phi)+T L=3",
+     "R1": 6.12e-07,
+     "R2": 6.1e-07,
+     "R3": 0.00104,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "Gibbs",
+     "protocol": "short",
+     "model": "(X,Phi) L=3",
+     "R1": 6.12e-07,
+     "R2": 6.1e-07,
+     "R3": 0.00104,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "exact traj (fit)",
+     "R1": 3.47e-07,
+     "R2": 2.1e-07,
+     "R3": 5.13e-05,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "(X,Phi)+T L=3",
+     "R1": 3.43e-07,
+     "R2": 3.77e-09,
+     "R3": 0.000387,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "long",
+     "model": "(X,Phi) L=3",
+     "R1": 3.43e-07,
+     "R2": -6.51e-09,
+     "R3": 0.000277,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "exact traj (fit)",
+     "R1": 3.17e-07,
+     "R2": -4.29e-06,
+     "R3": 0.0122,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "(X,Phi)+T L=3",
+     "R1": 3.43e-07,
+     "R2": -1.73e-07,
+     "R3": 3.59e-05,
+     "R4": null,
+     "R5": null
+    },
+    {
+     "state": "ground",
+     "protocol": "short",
+     "model": "(X,Phi) L=3",
+     "R1": 3.44e-07,
+     "R2": 3.8e-07,
+     "R3": 0.000517,
+     "R4": null,
+     "R5": null
+    }
+   ],
+   "notes": "Ground-state rows report R_1..R_3 only. R_5 errors below ~0.4% are at the long fit's resolution; the short window resolves R_1, R_2 well and R_3 to ~2%."
+  },
+  {
+   "title": "Rate-level errors at exact states (ground truth: FCI \u2212i[H,\u03c1] and \u2212[H,[H,\u03c1]])",
+   "columns": [
+    {
+     "key": "L",
+     "label": "levels L",
+     "unit": "",
+     "definition": "Number of Krylov levels carried: \u03a6_j = C_3 D_3^j \u03bb3, j = 0..L\u22121."
+    },
+    {
+     "key": "state",
+     "label": "state",
+     "unit": "",
+     "definition": "Exact state at which the rates are evaluated; 'kicked' = after exp(-i 0.3 \u03bc_x). At the unkicked (stationary) states every exact rate is zero, so the entries are spurious motion."
+    },
+    {
+     "key": "vis",
+     "label": "visible |\u03bb3|\u00b2 fraction",
+     "unit": "",
+     "definition": "|B\u207aB \u03bb3|\u00b2/|\u03bb3|\u00b2: share of the exact 3-cumulant norm that the L visible variables determine."
+    },
+    {
+     "key": "dphi",
+     "label": "|d\u03a6/dt| exact",
+     "unit": "a.u.",
+     "definition": "Frobenius norm of the exact rate of \u03a6 = C_3[\u03bb3] (finite difference along the exact \u03c1(t))."
+    },
+    {
+     "key": "e_l4",
+     "label": "error, exact \u03bb3 with \u03bb4=0",
+     "unit": "a.u.",
+     "definition": "|d\u03a6/dt(model) \u2212 exact| when only \u03bb4 = 0 is imposed (\u03bb3 exact): the part of the error no lift can remove."
+    },
+    {
+     "key": "e_model",
+     "label": "error, model",
+     "unit": "a.u.",
+     "definition": "Same with \u03bb3 replaced by its lift from the visible variables and \u03bb4 = 0: the model as propagated."
+    },
+    {
+     "key": "xdd_model",
+     "label": "|d\u00b2X/dt\u00b2 error| (X,\u03a6)",
+     "unit": "a.u.",
+     "definition": "Error of the second time derivative of X = 2\u03b32 for the (X,\u03a6) flow started exactly."
+    },
+    {
+     "key": "xdd_f0p",
+     "label": "|d\u00b2X/dt\u00b2 error| F0+P",
+     "unit": "a.u.",
+     "definition": "Same for the F0+P baseline."
+    },
+    {
+     "key": "xdd",
+     "label": "|d\u00b2X/dt\u00b2| exact",
+     "unit": "a.u.",
+     "definition": "Norm of the exact second derivative (0 at stationary states)."
+    }
+   ],
+   "rows": [
+    {
+     "L": 1,
+     "state": "kicked ground",
+     "vis": 0.665,
+     "dphi": 0.0383,
+     "e_l4": 0.00419,
+     "e_model": 0.0546,
+     "xdd_model": 0.0534,
+     "xdd_f0p": 0.117,
+     "xdd": 0.64
+    },
+    {
+     "L": 1,
+     "state": "kicked Gibbs",
+     "vis": 0.531,
+     "dphi": 0.0112,
+     "e_l4": 0.00817,
+     "e_model": 0.0181,
+     "xdd_model": 0.0167,
+     "xdd_f0p": 0.0509,
+     "xdd": 0.474
+    },
+    {
+     "L": 1,
+     "state": "ground",
+     "vis": 0.655,
+     "dphi": 8.12e-16,
+     "e_l4": 0.00421,
+     "e_model": 0.0556,
+     "xdd_model": 0.0546,
+     "xdd_f0p": 0.0983,
+     "xdd": 0.0
+    },
+    {
+     "L": 1,
+     "state": "Gibbs",
+     "vis": 0.504,
+     "dphi": 2.48e-14,
+     "e_l4": 0.00821,
+     "e_model": 0.0191,
+     "xdd_model": 0.0177,
+     "xdd_f0p": 0.0492,
+     "xdd": 0.0
+    },
+    {
+     "L": 2,
+     "state": "kicked ground",
+     "vis": 0.844,
+     "dphi": 0.0383,
+     "e_l4": 0.00419,
+     "e_model": 0.015,
+     "xdd_model": 0.0146,
+     "xdd_f0p": 0.117,
+     "xdd": 0.64
+    },
+    {
+     "L": 2,
+     "state": "kicked Gibbs",
+     "vis": 0.672,
+     "dphi": 0.0112,
+     "e_l4": 0.00817,
+     "e_model": 0.0132,
+     "xdd_model": 0.0122,
+     "xdd_f0p": 0.0509,
+     "xdd": 0.474
+    },
+    {
+     "L": 2,
+     "state": "ground",
+     "vis": 0.834,
+     "dphi": 3.07e-16,
+     "e_l4": 0.00421,
+     "e_model": 0.0159,
+     "xdd_model": 0.0154,
+     "xdd_f0p": 0.0983,
+     "xdd": 0.0
+    },
+    {
+     "L": 2,
+     "state": "Gibbs",
+     "vis": 0.644,
+     "dphi": 1.57e-14,
+     "e_l4": 0.00821,
+     "e_model": 0.0136,
+     "xdd_model": 0.0125,
+     "xdd_f0p": 0.0492,
+     "xdd": 0.0
+    },
+    {
+     "L": 3,
+     "state": "kicked ground",
+     "vis": 0.982,
+     "dphi": 0.0383,
+     "e_l4": 0.00419,
+     "e_model": 0.00514,
+     "xdd_model": 0.00484,
+     "xdd_f0p": 0.117,
+     "xdd": 0.64
+    },
+    {
+     "L": 3,
+     "state": "kicked Gibbs",
+     "vis": 0.897,
+     "dphi": 0.0112,
+     "e_l4": 0.00817,
+     "e_model": 0.00973,
+     "xdd_model": 0.00911,
+     "xdd_f0p": 0.0509,
+     "xdd": 0.474
+    },
+    {
+     "L": 3,
+     "state": "ground",
+     "vis": 0.977,
+     "dphi": 5.4e-16,
+     "e_l4": 0.00421,
+     "e_model": 0.00507,
+     "xdd_model": 0.00474,
+     "xdd_f0p": 0.0983,
+     "xdd": 0.0
+    },
+    {
+     "L": 3,
+     "state": "Gibbs",
+     "vis": 0.868,
+     "dphi": 3.85e-15,
+     "e_l4": 0.00821,
+     "e_model": 0.0109,
+     "xdd_model": 0.0102,
+     "xdd_f0p": 0.0492,
+     "xdd": 0.0
+    }
+   ],
+   "notes": "With exact \u03bb3 and exact \u03b34 the formula reproduces the exact d\u03a6/dt to 1e-10 relative (derivation check, results/visible_checks_H4_L1.log)."
+  },
+  {
+   "title": "Extensivity screen at the rate level: product states of H3 \u2295 (non-interacting 1-electron fragment), against isolated H3",
+   "columns": [
+    {
+     "key": "case",
+     "label": "state | \u03a6 scale c | flow",
+     "unit": "",
+     "definition": "pure = kicked H3 ground \u2297 pure spectator; mixed = kicked H3 Gibbs \u2297 mixed spectator. c scales the exact (additive) \u03a6: c=1 is the exact manifold, c=0.5 is off it with inputs still additive."
+    },
+    {
+     "key": "cross_l2",
+     "label": "cross-fragment |d\u03bb2/dt|",
+     "unit": "a.u.",
+     "definition": "Norm of the \u03bb2 rate on elements whose four indices are not all in one fragment. Must be 0 for an extensive closure."
+    },
+    {
+     "key": "cross_Phi",
+     "label": "cross-fragment |d\u03a6/dt|",
+     "unit": "a.u.",
+     "definition": "Norm of the \u03a6 rate outside the fragment-diagonal pair blocks. Must be 0."
+    },
+    {
+     "key": "spect_l2",
+     "label": "spectator change of d\u03bb2/dt (A block)",
+     "unit": "a.u.",
+     "definition": "Norm of (A-block of the rate in the combined system) \u2212 (rate of the isolated fragment A). Must be 0."
+    },
+    {
+     "key": "spect_Phi",
+     "label": "spectator change of d\u03a6/dt (A block)",
+     "unit": "a.u.",
+     "definition": "Same for the \u03a6 rate."
+    },
+    {
+     "key": "n_l2",
+     "label": "|d\u03bb2/dt| isolated",
+     "unit": "a.u.",
+     "definition": "Scale: norm of the isolated-fragment \u03bb2 rate."
+    },
+    {
+     "key": "n_Phi",
+     "label": "|d\u03a6/dt| isolated",
+     "unit": "a.u.",
+     "definition": "Scale: norm of the isolated-fragment \u03a6 rate."
+    }
+   ],
+   "rows": [
+    {
+     "case": "pure|1|(X,Phi) no P_perp",
+     "cross_l2": 6.08e-15,
+     "cross_Phi": 2.18e-14,
+     "spect_l2": 4.48e-13,
+     "spect_Phi": 1.59e-13,
+     "n_l2": 0.178,
+     "n_Phi": 0.0262
+    },
+    {
+     "case": "pure|1|(X,Phi)+T",
+     "cross_l2": 8.94e-06,
+     "cross_Phi": 0.0023,
+     "spect_l2": 7.29e-06,
+     "spect_Phi": 0.00163,
+     "n_l2": 0.178,
+     "n_Phi": 0.0257
+    },
+    {
+     "case": "pure|1|(X,Phi)",
+     "cross_l2": 6.08e-15,
+     "cross_Phi": 0.0023,
+     "spect_l2": 4.48e-13,
+     "spect_Phi": 0.00163,
+     "n_l2": 0.178,
+     "n_Phi": 0.0257
+    },
+    {
+     "case": "pure|1|F0+delta_H+T",
+     "cross_l2": 0.000163,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.000395,
+     "spect_Phi": 0.0,
+     "n_l2": 0.194,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "pure|1|F0+delta_H",
+     "cross_l2": 0.00181,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.00128,
+     "spect_Phi": 0.0,
+     "n_l2": 0.195,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "pure|1|F0+P",
+     "cross_l2": 0.00181,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.00128,
+     "spect_Phi": 0.0,
+     "n_l2": 0.195,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "pure|0.5|(X,Phi) no P_perp",
+     "cross_l2": 0.000907,
+     "cross_Phi": 0.000197,
+     "spect_l2": 0.000641,
+     "spect_Phi": 0.0056,
+     "n_l2": 0.185,
+     "n_Phi": 0.0265
+    },
+    {
+     "case": "pure|0.5|(X,Phi)+T",
+     "cross_l2": 8.18e-05,
+     "cross_Phi": 0.0025,
+     "spect_l2": 0.000196,
+     "spect_Phi": 0.00552,
+     "n_l2": 0.185,
+     "n_Phi": 0.0256
+    },
+    {
+     "case": "pure|0.5|(X,Phi)",
+     "cross_l2": 0.000907,
+     "cross_Phi": 0.00214,
+     "spect_l2": 0.000641,
+     "spect_Phi": 0.0055,
+     "n_l2": 0.185,
+     "n_Phi": 0.0259
+    },
+    {
+     "case": "pure|0.5|F0+delta_H+T",
+     "cross_l2": 0.000163,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.000395,
+     "spect_Phi": 0.0,
+     "n_l2": 0.194,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "pure|0.5|F0+delta_H",
+     "cross_l2": 0.00181,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.00128,
+     "spect_Phi": 0.0,
+     "n_l2": 0.195,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "pure|0.5|F0+P",
+     "cross_l2": 0.00181,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.00128,
+     "spect_Phi": 0.0,
+     "n_l2": 0.195,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "mixed|1|(X,Phi) no P_perp",
+     "cross_l2": 9.41e-15,
+     "cross_Phi": 6.13e-15,
+     "spect_l2": 3.32e-13,
+     "spect_Phi": 1.57e-13,
+     "n_l2": 0.0848,
+     "n_Phi": 0.00927
+    },
+    {
+     "case": "mixed|1|(X,Phi)+T",
+     "cross_l2": 9.26e-15,
+     "cross_Phi": 0.000825,
+     "spect_l2": 3.31e-13,
+     "spect_Phi": 0.000583,
+     "n_l2": 0.0848,
+     "n_Phi": 0.0091
+    },
+    {
+     "case": "mixed|1|(X,Phi)",
+     "cross_l2": 9.41e-15,
+     "cross_Phi": 0.000825,
+     "spect_l2": 3.32e-13,
+     "spect_Phi": 0.000583,
+     "n_l2": 0.0848,
+     "n_Phi": 0.0091
+    },
+    {
+     "case": "mixed|1|F0+delta_H+T",
+     "cross_l2": 0.000514,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.000363,
+     "spect_Phi": 0.0,
+     "n_l2": 0.0846,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "mixed|1|F0+delta_H",
+     "cross_l2": 0.000514,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.000363,
+     "spect_Phi": 0.0,
+     "n_l2": 0.0846,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "mixed|1|F0+P",
+     "cross_l2": 0.000514,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.000363,
+     "spect_Phi": 0.0,
+     "n_l2": 0.0846,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "mixed|0.5|(X,Phi) no P_perp",
+     "cross_l2": 0.000257,
+     "cross_Phi": 0.000296,
+     "spect_l2": 0.000182,
+     "spect_Phi": 0.00844,
+     "n_l2": 0.083,
+     "n_Phi": 0.0257
+    },
+    {
+     "case": "mixed|0.5|(X,Phi)+T",
+     "cross_l2": 0.000257,
+     "cross_Phi": 0.00196,
+     "spect_l2": 0.000182,
+     "spect_Phi": 0.00834,
+     "n_l2": 0.083,
+     "n_Phi": 0.0249
+    },
+    {
+     "case": "mixed|0.5|(X,Phi)",
+     "cross_l2": 0.000257,
+     "cross_Phi": 0.00196,
+     "spect_l2": 0.000182,
+     "spect_Phi": 0.00834,
+     "n_l2": 0.083,
+     "n_Phi": 0.0249
+    },
+    {
+     "case": "mixed|0.5|F0+delta_H+T",
+     "cross_l2": 0.000514,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.000363,
+     "spect_Phi": 0.0,
+     "n_l2": 0.0846,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "mixed|0.5|F0+delta_H",
+     "cross_l2": 0.000514,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.000363,
+     "spect_Phi": 0.0,
+     "n_l2": 0.0846,
+     "n_Phi": 0.0
+    },
+    {
+     "case": "mixed|0.5|F0+P",
+     "cross_l2": 0.000514,
+     "cross_Phi": 0.0,
+     "spect_l2": 0.000363,
+     "spect_Phi": 0.0,
+     "n_l2": 0.0846,
+     "n_Phi": 0.0
+    }
+   ],
+   "notes": "'(X,Phi) no P_perp' omits the min-norm projection of the \u03a6 rate: it isolates the lift and the \u03bb4=0 \u03a6 equation. Level L=1."
+  },
+  {
+   "title": "Linear stability of the flows at the exact unkicked FCI states (Jacobian eigenvalues)",
+   "columns": [
+    {
+     "key": "state",
+     "label": "state",
+     "unit": "",
+     "definition": "Exact FCI state (with exact \u03c6) at which the rate is linearised."
+    },
+    {
+     "key": "model",
+     "label": "model",
+     "unit": "",
+     "definition": "Flow linearised (no tangent term). F0+delta_H is the rank-2 \u03bb3=0 flow with the min-norm contraction+energy correction."
+    },
+    {
+     "key": "dim",
+     "label": "state dimension",
+     "unit": "",
+     "definition": "Number of real coordinates of (X, \u03c6)."
+    },
+    {
+     "key": "sx",
+     "label": "static |dX/dt|",
+     "unit": "a.u.",
+     "definition": "Norm of the X rate at the exact stationary state (exact value 0): spurious motion of X."
+    },
+    {
+     "key": "sphi",
+     "label": "static |d\u03a6/dt|",
+     "unit": "a.u.",
+     "definition": "Norm of the \u03c6 rate at the exact stationary state (exact value 0): spurious drift of the visible variable."
+    },
+    {
+     "key": "maxre",
+     "label": "max Re(eigenvalue)",
+     "unit": "1/a.u.",
+     "definition": "Largest real part of the Jacobian eigenvalues: exponential growth rate of the most unstable mode; 0 for a stable reversible flow."
+    },
+    {
+     "key": "efold",
+     "label": "e-folding time",
+     "unit": "a.u.",
+     "definition": "1 / max Re(eigenvalue); blank if no growing mode."
+    },
+    {
+     "key": "nun",
+     "label": "growing modes",
+     "unit": "count",
+     "definition": "Number of eigenvalues with real part > 1e-6."
+    }
+   ],
+   "rows": [
+    {
+     "state": "Gibbs",
+     "model": "(X,Phi) L=1",
+     "dim": 1568,
+     "sx": 6.72e-15,
+     "sphi": 0.0177,
+     "maxre": 0.0983,
+     "efold": 10.2,
+     "nun": 271
+    },
+    {
+     "state": "Gibbs",
+     "model": "F0+delta_H",
+     "dim": 784,
+     "sx": 0.0266,
+     "sphi": 0.0,
+     "maxre": 0.00185,
+     "efold": 540.0,
+     "nun": 16
+    },
+    {
+     "state": "ground",
+     "model": "(X,Phi) L=1",
+     "dim": 1568,
+     "sx": 3.01e-15,
+     "sphi": 0.0546,
+     "maxre": 0.195,
+     "efold": 5.14,
+     "nun": 454
+    },
+    {
+     "state": "ground",
+     "model": "F0+delta_H",
+     "dim": 784,
+     "sx": 0.0678,
+     "sphi": 0.0,
+     "maxre": 0.0755,
+     "efold": 13.2,
+     "nun": 79
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,Phi) L=1, lift rcond 0.03",
+     "dim": 1568,
+     "sx": 6.14e-15,
+     "sphi": 0.0177,
+     "maxre": 0.0405,
+     "efold": 24.7,
+     "nun": 251
+    },
+    {
+     "state": "ground",
+     "model": "(X,Phi) L=1, lift rcond 0.03",
+     "dim": 1568,
+     "sx": 2.03e-15,
+     "sphi": 0.0546,
+     "maxre": 0.126,
+     "efold": 7.91,
+     "nun": 442
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,Phi) L=2",
+     "dim": 2352,
+     "sx": 5.1e-15,
+     "sphi": 0.0145,
+     "maxre": 1.09,
+     "efold": 0.916,
+     "nun": 563
+    },
+    {
+     "state": "ground",
+     "model": "(X,Phi) L=2",
+     "dim": 2352,
+     "sx": 3.82e-15,
+     "sphi": 0.0214,
+     "maxre": 1.27,
+     "efold": 0.785,
+     "nun": 796
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,Phi) L=3",
+     "dim": 3136,
+     "sx": 5.84e-15,
+     "sphi": 0.0128,
+     "maxre": 0.722,
+     "efold": 1.38,
+     "nun": 815
+    },
+    {
+     "state": "ground",
+     "model": "(X,Phi) L=3",
+     "dim": 3136,
+     "sx": 4.04e-15,
+     "sphi": 0.00771,
+     "maxre": 1.4,
+     "efold": 0.715,
+     "nun": 1100
+    },
+    {
+     "state": "Gibbs",
+     "model": "(X,Phi) L=3, lift rcond 0.03",
+     "dim": 3136,
+     "sx": 9.43e-15,
+     "sphi": 0.0161,
+     "maxre": 0.081,
+     "efold": 12.3,
+     "nun": 785
+    },
+    {
+     "state": "ground",
+     "model": "(X,Phi) L=3, lift rcond 0.03",
+     "dim": 3136,
+     "sx": 3.89e-15,
+     "sphi": 0.0119,
+     "maxre": 0.146,
+     "efold": 6.86,
+     "nun": 1076
+    }
+   ],
+   "notes": "Jacobian by a 5-point stencil (exact for the quartic rate). Reversible flows have eigenvalues in \u00b1 pairs, so any real part is an instability."
+  }
+ ],
+ "metrics": [
+  {
+   "name": "rank(C_3) at M=8",
+   "value": 773,
+   "unit": "of 784",
+   "target": "report",
+   "definition": "Rank of the linear map \u03b33 \u2192 its contribution to d\u03b32/dt on packed Hermitian antisymmetric tensors (tolerance 1e-8).",
+   "pass": true
+  },
+  {
+   "name": "rank(C_4) at M=8",
+   "value": 3112,
+   "unit": "of 3136",
+   "target": "report",
+   "definition": "Rank of the linear map \u03b34 \u2192 its contribution to d\u03b33/dt.",
+   "pass": true
+  },
+  {
+   "name": "Krylov saturation of the visible space, k=3",
+   "value": 0.964,
+   "unit": "fraction of \u03b33 space",
+   "target": "a small closed space (\u226a 1)",
+   "definition": "Dimension at which span{(J_3^T)^j C_3^T} stops growing, divided by dim \u03b33 = 3136. Dimensions per iteration: [773, 1546, 2309, 2844, 2999, 3024, 3024].",
+   "pass": false
+  },
+  {
+   "name": "Gibbs R_1 (f-sum rule) relative error, new EOM",
+   "value": 6.13e-07,
+   "unit": "",
+   "target": "\u2264 1e-5 (fit resolution ~1e-6)",
+   "definition": "Relative error of the first short-time moment of the dipole response vs the exact commutator value.",
+   "pass": true
+  },
+  {
+   "name": "Gibbs |R_2|, |R_4|, new EOM",
+   "value": "9.9e-09, 4.3e-05",
+   "unit": "a.u.",
+   "target": "< 1e-4 (fit noise)",
+   "definition": "Even moments, exactly zero for a reversible flow from a real stationary state.",
+   "pass": true
+  },
+  {
+   "name": "Gibbs M_3 relative error, new EOM",
+   "value": 0.000295,
+   "unit": "",
+   "target": "below F0+P (1.30e-02, same protocol)",
+   "definition": "Relative error of R_3 (third spectral moment). Rank 3+P under the same protocol: 3.82e-04.",
+   "pass": true
+  },
+  {
+   "name": "Ground M_3 relative error, new EOM (with T / without T)",
+   "value": "7.75e-04 / 3.29e-03",
+   "unit": "",
+   "target": "below F0+P (8.74e-03, same protocol)",
+   "definition": "As above at the pure ground state, long protocol (dt 2e-3, 0.4 a.u., degree 10). Short protocol: 1.40e-03 / 2.74e-03 vs F0+P 1.01e-02.",
+   "pass": true
+  },
+  {
+   "name": "Ground R_1 relative error and |R_2|, new EOM",
+   "value": "3.4e-07, 2.5e-10",
+   "unit": "",
+   "target": "\u2264 1e-5 and < 1e-4",
+   "definition": "First moment error and second moment at the ground state.",
+   "pass": true
+  },
+  {
+   "name": "Gibbs: new EOM reaches 200 a.u.",
+   "value": 32.3,
+   "unit": "a.u.",
+   "target": "200",
+   "definition": "Time at which the (X,\u03a6)+T L=1 run ended (DIVERGED at t=32.30). F0+P ended at 200.0, rank 3 at 200.0.",
+   "pass": false
+  },
+  {
+   "name": "Gibbs: spectrum cosine vs exact, new EOM",
+   "value": null,
+   "unit": "",
+   "target": "above F0+P (0.484; rank 3 0.85)",
+   "definition": "Cosine of the 200 a.u. dipole amplitude spectrum with the exact one; null = no spectrum because the run diverged.",
+   "pass": false
+  },
+  {
+   "name": "Gibbs: dipole rms error 0\u20135 a.u., new EOM",
+   "value": 0.00502,
+   "unit": "a.u.",
+   "target": "below F0+P (0.00878; rank 3 0.00213)",
+   "definition": "Root-mean-square dipole error over the first 5 a.u.",
+   "pass": true
+  },
+  {
+   "name": "Gibbs: dipole rms error 0\u201325 a.u., new EOM",
+   "value": 0.0995,
+   "unit": "a.u.",
+   "target": "below F0+P (0.0662; rank 3 0.0247)",
+   "definition": "Root-mean-square dipole error over 0\u201325 a.u.",
+   "pass": false
+  },
+  {
+   "name": "Gibbs: first time a D/Q/G eigenvalue is below \u22121e-3, new EOM",
+   "value": 11.0,
+   "unit": "a.u.",
+   "target": "never (F0+P: 69.0)",
+   "definition": "Positivity: first diagnostic time at which the run is outside a cone by more than 1e-3. Exact clearance D/Q/G: 1.0e-02/1.8e-02/3.5e-02.",
+   "pass": false
+  },
+  {
+   "name": "Gibbs: max energy drift and trace errors, new EOM",
+   "value": "3.0e-14 Ha; 3.6e-15, 1.1e-14",
+   "unit": "",
+   "target": "round-off",
+   "definition": "max |E(t)\u2212E(0)|; max |Tr \u03b31 \u2212 N|; max |Tr \u03b32 \u2212 N(N\u22121)| over the run. F0+P energy drift: 1.9e-04 Ha.",
+   "pass": true
+  },
+  {
+   "name": "Gibbs: \u0398 round-trip error (10 a.u. each way), new EOM",
+   "value": "dt=0.01: X 3.4e-10, \u03c6 1.1e-08; dt=0.005: X 1.1e-11, \u03c6 3.5e-10",
+   "unit": "relative",
+   "target": "RK4-truncation level, falling ~16\u00d7 per halving of dt",
+   "definition": "|X_back \u2212 X_0|/|X_0| and |\u03c6_back \u2212 \u03c6_0|/|\u03c6_0| after forward 10 a.u., \u0398, 10 a.u., \u0398.",
+   "pass": true
+  },
+  {
+   "name": "ground: new EOM reaches 200 a.u.",
+   "value": 26.1,
+   "unit": "a.u.",
+   "target": "200",
+   "definition": "Time at which the (X,\u03a6)+T L=1 run ended (DIVERGED at t=26.10). F0+P ended at 133.1, rank 3 at 106.0.",
+   "pass": false
+  },
+  {
+   "name": "ground: spectrum cosine vs exact, new EOM",
+   "value": null,
+   "unit": "",
+   "target": "above F0+P (100 a.u. window 0.788; rank 3 100 a.u. window 0.877)",
+   "definition": "Cosine of the 200 a.u. dipole amplitude spectrum with the exact one; null = no spectrum because the run diverged.",
+   "pass": false
+  },
+  {
+   "name": "ground: dipole rms error 0\u20135 a.u., new EOM",
+   "value": 0.00816,
+   "unit": "a.u.",
+   "target": "below F0+P (0.0124; rank 3 0.000502)",
+   "definition": "Root-mean-square dipole error over the first 5 a.u.",
+   "pass": true
+  },
+  {
+   "name": "ground: dipole rms error 0\u201325 a.u., new EOM",
+   "value": 0.508,
+   "unit": "a.u.",
+   "target": "below F0+P (0.0382; rank 3 0.00255)",
+   "definition": "Root-mean-square dipole error over 0\u201325 a.u.",
+   "pass": false
+  },
+  {
+   "name": "ground: first time a D/Q/G eigenvalue is below \u22121e-3, new EOM",
+   "value": 1.5,
+   "unit": "a.u.",
+   "target": "never (F0+P: 0.5)",
+   "definition": "Positivity: first diagnostic time at which the run is outside a cone by more than 1e-3. Exact clearance D/Q/G: 9.0e-10/1.9e-09/-4.1e-16.",
+   "pass": false
+  },
+  {
+   "name": "ground: max energy drift and trace errors, new EOM",
+   "value": "6.5e-14 Ha; 9.8e-15, 2.8e-14",
+   "unit": "",
+   "target": "round-off",
+   "definition": "max |E(t)\u2212E(0)|; max |Tr \u03b31 \u2212 N|; max |Tr \u03b32 \u2212 N(N\u22121)| over the run. F0+P energy drift: 6.4e-02 Ha.",
+   "pass": true
+  },
+  {
+   "name": "ground: \u0398 round-trip error (10 a.u. each way), new EOM",
+   "value": "dt=0.01: X 1.5e-09, \u03c6 5.5e-08; dt=0.005: X 4.8e-11, \u03c6 1.7e-09",
+   "unit": "relative",
+   "target": "RK4-truncation level, falling ~16\u00d7 per halving of dt",
+   "definition": "|X_back \u2212 X_0|/|X_0| and |\u03c6_back \u2212 \u03c6_0|/|\u03c6_0| after forward 10 a.u., \u0398, 10 a.u., \u0398.",
+   "pass": true
+  },
+  {
+   "name": "RHS cost at M=8, new EOM (kicked ground / Gibbs)",
+   "value": "0.0224 / 0.0227",
+   "unit": "s per evaluation",
+   "target": "\u226a rank 3 (0.0124 s measured here; 0.044 s quoted with bath)",
+   "definition": "Wall time per right-hand-side evaluation, RTX 3090, complex128, CUDA graph, best of 5\u00d720.",
+   "pass": false
+  },
+  {
+   "name": "M-scaling exponent of the \u03a6 equation (M=14\u219216)",
+   "value": 5.97,
+   "unit": "d log t / d log M",
+   "target": "below rank 3 (6.03 measured; formal M^8)",
+   "definition": "Effective exponent of the measured time of the reference implementation on synthetic tensors. Formal scaling is O(M^8), the same six O(M^8) contractions as rank 3.",
+   "pass": false
+  },
+  {
+   "name": "Largest growth rate of the linearised new EOM at the exact Gibbs state",
+   "value": 0.0983,
+   "unit": "1/a.u.",
+   "target": "0 (F0+\u03b4_H: 0.00185)",
+   "definition": "max Re of the Jacobian eigenvalues of the (X,\u03a6) L=1 flow; 271 growing modes of 1568.",
+   "pass": false
+  },
+  {
+   "name": "Extensivity: cross-fragment |d\u03a6/dt| on a product state (exact inputs)",
+   "value": 0.000825,
+   "unit": "a.u. (scale 0.0091)",
+   "target": "0",
+   "definition": "Norm of the \u03a6 rate on cross-fragment elements for H3 \u2295 spectator, mixed product state. Without the min-norm projection P_perp: 6.1e-15.",
+   "pass": false
+  }
+ ],
+ "method": [
+  {
+   "title": "System, states, probe",
+   "body": "H4 asymmetric trapezoid (`cs.H4`), STO-3G, M = 8 spin orbitals, N = 4, FCI sector dimension 70. No bath anywhere. States: FCI Gibbs state at kT = 0.5 Ha (mixed, primary) and FCI ground state (pure). Probe: the wavefunction-level kick `exp(-i 0.3 mu_x)` applied to the density operator; all RDMs (and the exact start of Phi) are computed from the kicked state. Nothing is ever added to an RDM. Start commit 4c18346."
+  },
+  {
+   "title": "Equations propagated (new EOM)",
+   "body": "State `(X, Phi_perp)`: `X = 2 gamma_2` on sorted pairs (28x28) and the contraction-free, energy-free part of `Phi = C_3[lambda_3]`.\n\n`dX/dt = F0(X) + delta_H(X) + Phi_perp + T`, with `F0` the exact rank-2 EOM with lambda_3 = 0, `delta_H = C^+(exact gamma_1-rate residual, energy residual)` algebraic.\n\n`dPhi_perp/dt = P_perp C_3[ D_3[sep_3 + l3vis] + C_4[sep_4(gamma_1, lambda_2, l3vis)] - d sep_3/dt ]`, `l3vis = C_3^+ (delta_H + Phi_perp)` (min-norm lift, fixed V-only pseudo-inverse).\n\nApproximations: lambda_4 = 0; lambda_3 -> its visible part inside the Phi equation (hidden part and memory dropped); the tangent term T. Start `Phi_perp(0) = P_perp C_3[lambda_3^exact]`. Levels L > 1 add `Phi_j = C_3 D_3^j lambda_3`. Full statement with every symbol: `docs/VISIBLE-CUMULANT.md`; code `tools/visible_flow.py`."
+  },
+  {
+   "title": "Tangent-flow term",
+   "body": "`g(x) = exp(-(x/eps)^2)`, eps = 1e-3. Three Gauss-Seidel sweeps over P in (D, Q, G) of `F <- F - P_perp adj_P(g(P)^{1/2} Pdot(F) g(P)^{1/2})/s_P`, s_P = 1/4, 1/4, 1; `T = F_final - F_initial`. Pdot is evaluated from the current corrected rate inside each sweep (truncated iteration, not an implicit solve). T lies in ker C, so contraction and energy are conserved; T = 0 identically when every eigenvalue is >> eps."
+  },
+  {
+   "title": "Stage 1",
+   "body": "`tools/visible_stage1.py`. C_3 and C_4 built as dense real matrices on packed Hermitian antisymmetric tensors (dimensions 784, 3136, 4900) from the Wick lists `wick.terms(2)` (8 gamma_3 terms) and `wick.terms(3)` (12 gamma_4 terms, core form checked against the list at 4e-15). Krylov spaces `span{(L^T)^j C_k^T}` with L = Jacobian of the closed lambda_4 = 0 rank-3 flow at the Gibbs gamma_3 (5-point stencil), L = bare drift D_3, and for k = 4 the exact `-i[H,.]` (gamma_5 = 0 at N = 4; packed gamma_4 is a bijective image of rho). Tolerance 1e-8 relative."
+  },
+  {
+   "title": "Sum rules",
+   "body": "`tools/visible_sumrules.py`, protocol of `tools/sumrules.py`: kicks \u00b11e-3, every closure propagated from the exact RDMs (and exact Phi) of each kicked state, `R_n` from a polynomial fit. long: RK4 dt = 2e-3, 0.4 a.u., degree 10. short: dt = 1e-4, 0.02 a.u., degree 7. F0+P, rank 3 and rank 3+P were recomputed under the same protocols in the same run."
+  },
+  {
+   "title": "200 a.u. propagations and spectra",
+   "body": "`tools/visible_propagate.py STATE VARIANT 200 dt`. RK4; rank-2 flows at dt = 0.01 or 0.02 (20 a.u. trial runs at 0.02, 0.01 and 0.005 agree to the printed digits), rank 3 at dt = 0.02 with the symmetry projection of docs/RANK3-PROPAGATION.md. A run is stopped and marked DIVERGED when |gamma_2| exceeds 10x its initial norm. Dipole sampled every 0.1 a.u.; traces, D/Q/G eigenvalues and energy every 0.5 a.u. Spectra: mean removed, Hann window, 8x zero padding, identical for exact FCI and every model; cosine over 0.1-1.5 Ha. Because no model reaches 200 a.u. from the ground state, the ground-state figure and the 'cos100' column use the first 100 a.u."
+  },
+  {
+   "title": "Reversibility, stability, screens",
+   "body": "Theta: `(X, Phi_j) -> (X*, (-1)^(j+1) Phi_j*)`. Round trip 10 a.u. forward, Theta, 10 a.u., Theta at dt = 0.01 and 0.005 (`tools/visible_theta.py`; the advice suggested 0.004/0.002, the coarser pair was used for GPU time and already shows the RK4 scaling). Pointwise parity of the rate checked at four states (`tools/visible_checks.py`). Linear stability: Jacobian eigenvalues at the exact unkicked states (`tools/visible_jacobian.py`). Lipschitz: finite-difference quotients over six decades. Extensivity: direct-sum H3 + one-electron spectator product states vs isolated H3 (`tools/visible_extensivity.py`)."
+  },
+  {
+   "title": "Cost",
+   "body": "`tools/visible_bench.py real` (H4, CUDA graphs, best of 5x20) and `scale 8 10 12 14 16` (synthetic tensors, best of 3), RTX 3090, complex128. The Phi equation evaluates the same rank-3 drift and collision cores as the closed rank-3 flow on the M^6 tensor sep_3 + l3vis, so it has the same six O(M^8) contractions; C_3 and C_3^T are O(M^7); the lift additionally needs a dense C(M,2)^2 x C(M,2)^2 matvec (O(M^8)/16)."
+  },
+  {
+   "title": "Reproduce",
+   "body": "From the repo root with `.venv/bin/python`: `tools/visible_stage1.py`; `VIS_LEVELS=L tools/visible_checks.py`; `VIS_LEVELS=L tools/visible_sumrules.py`; `tools/visible_propagate.py {Gibbs,ground} {exact,F0P,rank3,vis,visnoT,f0HT} 200 0.02`; `tools/visible_theta.py 0.01 0.005`; `VIS_LEVELS=L [VIS_RCOND=r] tools/visible_jacobian.py Gibbs ground`; `VIS_SYSTEM=H3 tools/visible_extensivity.py` then `VIS_SYSTEM=H3+H ...`; `tools/visible_bench.py real|scale ...`; `tools/visible_report.py`. Logs in `results/visible_*.log` and `results/vislogs/`."
+  }
+ ],
+ "caveats": [
+  "The primary deliverable (a better 200 a.u. spectrum from the new EOM) was not achieved: the new EOM has no 200 a.u. spectrum because it diverges; the sum-rule improvements are short-time statements only.",
+  "No model reaches 200 a.u. from the kicked ground state without a positivity mechanism (F0+P stops at 133, rank 3 at 106 a.u.), so ground-state spectra are compared on a 100 a.u. window (resolution 0.126 Ha) and the 100-200 a.u. dipole window is empty there.",
+  "The exact Gibbs peaks found here are 0.820/0.444/0.542/0.632/0.899 Ha (bath-free, 200 a.u. Hann window). The 0.819/0.447/0.543/0.631/0.952 quoted in the task are from the weak-bath fixed point of docs/STATE-2026-11-28.md, a different state.",
+  "Cost and scaling targets are not met: only an O(M^8) reference implementation exists. A factorised evaluation that exploits lambda_3^vis = C_3^T(...) might be cheaper but was not built, and given the instability it was not worth building.",
+  "The Theta round trips were run at dt = 0.01 and 0.005, not 0.004 and 0.002, and only for L = 1.",
+  "N = 4 at M = 8 is a small system: lambda_4 is not small (|lambda_4| > |lambda_3| at the Gibbs state), and the comparison of dimensions (773 visible numbers vs 3136 for gamma_3) is least favourable to a pair-space variable at small M.",
+  "The lift metric (packed Frobenius) and the Krylov generator D_3 are modelling choices; a different projector could change the stability. Only a truncated pseudo-inverse (rcond 0.03) was tried as a regularisation; it delays divergence to t = 81.6 (L=1) and 71.9 (L=3) a.u. at Gibbs but does not remove it.",
+  "Min-eigenvalue entries of diverged runs are the values just before the stop and mostly measure the blow-up; the 'first t with eig < -1e-3' column is the meaningful positivity number.",
+  "The Jacobian is taken at the exact FCI state, which is not a fixed point of the (X, Phi) model (static |dPhi/dt| is nonzero), so its eigenvalues are local growth rates of the linearised flow there, not a fixed-point stability analysis; the model's own fixed point was not located.",
+  "Extensivity screen fails (as it does for F0+P) through the min-norm operators delta_H and P_perp; the lift and the lambda_4 = 0 Phi equation are extensive to 1e-13 on additive input."
+ ]
+}

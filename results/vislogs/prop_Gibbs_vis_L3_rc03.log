@@ -1,0 +1,13 @@
+rank-3 contraction map (784, 3136), rank 784, built in 47s
+visible map: 3 level(s), B (2352, 3136), rank 1861 (rank C_3 = 773, dim gamma_3 = 3136), smallest kept singular value 5.45e-02 / largest 1.82e+00; built in 38s
+=== Gibbs | vis | T=200 dt=0.02 kick=0.30 levels=3 eps=1e-03 sweeps=3
+  t=   0.0 mu=+3.2232 mins +1.04e-02 +1.77e-02 +3.52e-02  dE=+0.00e+00 |phi|=0.0171  (1s)
+  t=  10.0 mu=+3.1543 mins +1.95e-02 +1.07e-02 +4.32e-02  dE=+7.11e-15 |phi|=0.0265  (202s)
+  t=  20.0 mu=+3.3341 mins +1.05e-02 +8.41e-03 +4.28e-02  dE=-9.77e-15 |phi|=0.0503  (443s)
+  t=  30.0 mu=+3.2142 mins +4.95e-04 -1.34e-04 +4.32e-02  dE=+5.33e-15 |phi|=0.0682  (663s)
+  t=  40.0 mu=+3.3363 mins -6.96e-05 -4.28e-02 +1.41e-02  dE=-1.78e-15 |phi|=0.1283  (870s)
+  t=  50.0 mu=+2.9443 mins -3.68e-02 -1.35e-01 -6.01e-02  dE=+1.60e-14 |phi|=0.2305  (1082s)
+  t=  60.0 mu=+3.9975 mins -2.51e-01 -2.54e-01 -2.59e-01  dE=+0.00e+00 |phi|=0.4966  (1261s)
+  t=  70.0 mu=+3.4142 mins -2.23e+00 -2.11e+00 -3.35e+00  dE=-5.33e-15 |phi|=6.3470  (1475s)
+status DIVERGED at t=71.90 ; 1511 s wall ; 0.0378 s per rate evaluation (incl. diagnostics)
+tangent term: 14380 calls, active in 12663, max |T| 1.004e+00
