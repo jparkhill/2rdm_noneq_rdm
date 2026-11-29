@@ -1,0 +1,42 @@
+rank-3 contraction map (784, 3136), rank 784, built in 5s
+
+================ ground (pure)
+exact min eig D/Q/G: 2.11e-07 3.09e-07 1.69e-17 ; |delta_hard(X_exact)| 1.454e-03
+barrier on  at exact state, delta slaved: |dX/dt| 6.780e-02  |d delta/dt| 2.971e+01
+barrier off at exact state, delta slaved: |dX/dt| 6.780e-02  |d delta/dt| 0.000e+00
+exact                  R_n:  +0.000000e+00  -3.940419e-01  -0.000000e+00  +4.064847e-01  +0.000000e+00  -8.002991e-01
+d0=0/barrier on        R_n:  -2.863255e-07  -3.957780e-01  -1.391400e-02  +2.645999e+00  -1.170719e+02  +4.059608e+03
+d0=0/barrier off       R_n:  +1.412562e-13  -3.958860e-01  +3.687811e-03  +4.049599e-01  +1.016582e-02  -7.701717e-01
+rot/barrier on         R_n:  -2.862477e-07  -3.957780e-01  -1.390708e-02  +2.645370e+00  -1.170322e+02  +4.058002e+03
+rot/barrier off        R_n:  +9.796230e-14  -3.958860e-01  +3.687806e-03  +4.050414e-01  +9.991955e-03  -7.686883e-01
+slaved/barrier on      R_n:  -2.863082e-07  -3.939341e-01  -1.759778e-02  +2.652521e+00  -1.170720e+02  +4.058134e+03
+slaved/barrier off     R_n:  -3.732126e-14  -3.940421e-01  -4.316060e-09  +4.118980e-01  -3.692494e-03  -7.415043e-01
+slaved/on dt=1e-3      R_n:  -3.319345e-07  -3.939273e-01  -1.823586e-02  +2.695711e+00  -1.192561e+02  +4.142023e+03
+
+================ Gibbs kT=0.5 (mixed)
+exact min eig D/Q/G: 1.04e-02 1.77e-02 3.52e-02 ; |delta_hard(X_exact)| 2.383e-03
+barrier on  at exact state, delta slaved: |dX/dt| 2.665e-02  |d delta/dt| 1.594e-08
+barrier off at exact state, delta slaved: |dX/dt| 2.665e-02  |d delta/dt| 0.000e+00
+exact                  R_n:  +0.000000e+00  -1.423319e+00  -0.000000e+00  +9.915492e-01  +0.000000e+00  -9.783048e-01
+d0=0/barrier on        R_n:  +2.489735e-13  -1.424964e+00  +3.292294e-03  +9.811245e-01  -5.165431e-03  -9.692781e-01
+d0=0/barrier off       R_n:  -6.194766e-14  -1.424964e+00  +3.292292e-03  +9.811246e-01  -5.168814e-03  -9.690631e-01
+rot/barrier on         R_n:  +1.478134e-13  -1.424964e+00  +3.292297e-03  +9.809332e-01  -4.765544e-03  -9.699916e-01
+rot/barrier off        R_n:  +6.407951e-14  -1.424964e+00  +3.292295e-03  +9.809333e-01  -4.772071e-03  -9.697266e-01
+slaved/barrier on      R_n:  +6.435459e-14  -1.423318e+00  +1.234583e-09  +9.867394e-01  -1.641503e-02  -9.453653e-01
+slaved/barrier off     R_n:  +1.658585e-13  -1.423318e+00  +5.252199e-09  +9.867391e-01  -1.640253e-02  -9.459049e-01
+
+Relative errors for odd n; absolute R_n for even n (exact 0)
+== ground (pure)
+  d0=0/barrier on      n=1 4.41e-03  n=2 [-1.4e-02]  n=3 5.51e+00  n=4 [-1.2e+02]  n=5 5.07e+03
+  d0=0/barrier off     n=1 4.68e-03  n=2 [+3.7e-03]  n=3 3.75e-03  n=4 [+1.0e-02]  n=5 3.76e-02
+  rot/barrier on       n=1 4.41e-03  n=2 [-1.4e-02]  n=3 5.51e+00  n=4 [-1.2e+02]  n=5 5.07e+03
+  rot/barrier off      n=1 4.68e-03  n=2 [+3.7e-03]  n=3 3.55e-03  n=4 [+1.0e-02]  n=5 3.95e-02
+  slaved/barrier on    n=1 2.74e-04  n=2 [-1.8e-02]  n=3 5.53e+00  n=4 [-1.2e+02]  n=5 5.07e+03
+  slaved/barrier off   n=1 3.43e-07  n=2 [-4.3e-09]  n=3 1.33e-02  n=4 [-3.7e-03]  n=5 7.35e-02
+== Gibbs kT=0.5 (mixed)
+  d0=0/barrier on      n=1 1.16e-03  n=2 [+3.3e-03]  n=3 1.05e-02  n=4 [-5.2e-03]  n=5 9.23e-03
+  d0=0/barrier off     n=1 1.16e-03  n=2 [+3.3e-03]  n=3 1.05e-02  n=4 [-5.2e-03]  n=5 9.45e-03
+  rot/barrier on       n=1 1.16e-03  n=2 [+3.3e-03]  n=3 1.07e-02  n=4 [-4.8e-03]  n=5 8.50e-03
+  rot/barrier off      n=1 1.16e-03  n=2 [+3.3e-03]  n=3 1.07e-02  n=4 [-4.8e-03]  n=5 8.77e-03
+  slaved/barrier on    n=1 6.13e-07  n=2 [+1.2e-09]  n=3 4.85e-03  n=4 [-1.6e-02]  n=5 3.37e-02
+  slaved/barrier off   n=1 6.13e-07  n=2 [+5.3e-09]  n=3 4.85e-03  n=4 [-1.6e-02]  n=5 3.31e-02

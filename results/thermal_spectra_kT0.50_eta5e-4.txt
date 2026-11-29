@@ -1,0 +1,11 @@
+bath: Ohmic eta=0.0005 w_c=1  (BATH_ETA env)
+fixed points: |closure - ref|/|Gibbs| = 0.0325   |ref - Gibbs|/|Gibbs| = 0.0866
+kick consistency (RDM of kicked rho vs rotated RDM): 8.9e-16
+=== kicked thermal dynamics, bath ON | H4 M=8 N=4 kT=0.50 | kick exp(-i 0.3 mu_x) | RK4 dt=0.020, T=2000 a.u. = 48.4 fs | Hann resolution ~ 0.006 Ha
+  ref: exact-within-A3 fixed point              done in 2689s, 4001 samples, <mu> range [2.6841, 3.4359]
+  ref: FCI Gibbs                                done in 2978s, 4001 samples, <mu> range [2.7214, 3.4513]
+    closure dyndelta+D2 from its fixed point: min eig D over run 1.38e-02
+  closure dyndelta+D2 from its fixed point      done in 12797s, 4001 samples, <mu> range [2.6770, 3.4188]
+    closure F0+D2 (no delta) from same start: min eig D over run 1.38e-02
+  closure F0+D2 (no delta) from same start      done in 12817s, 4001 samples, <mu> range [2.6770, 3.4188]
+saved results/thermal_spectra_kT0.50_eta5e-4.png

@@ -1,0 +1,7 @@
+fixed points: |closure - ref|/|Gibbs| = 0.0325   |ref - Gibbs|/|Gibbs| = 0.0866
+kick consistency (RDM of kicked rho vs rotated RDM): 7.8e-16
+=== kicked thermal dynamics, bath ON | H4 M=8 N=4 kT=0.50 | kick exp(-i 0.3 mu_x) | RK4 dt=0.010, T=800 a.u. = 19.4 fs | Hann resolution ~ 0.016 Ha
+  ref: exact-within-A3 fixed point              done in 1084s, 1601 samples, <mu> range [2.9121, 3.2605]
+  ref: FCI Gibbs                                done in 1097s, 1601 samples, <mu> range [2.9359, 3.2613]
+    closure dyndelta+D2 from its fixed point: min eig D over run 1.84e-02
+  closure dyndelta+D2 from its fixed point      done in 10292s, 1601 samples, <mu> range [2.9020, 3.2616]

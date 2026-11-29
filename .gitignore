@@ -20,3 +20,4 @@ refs/*
 results/*.npz
 results/*.h5
 results/bath_contract_Cmap.npy
+results/bath_ref_kT0.50.npy

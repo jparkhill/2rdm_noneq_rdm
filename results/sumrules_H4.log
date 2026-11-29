@@ -1,0 +1,45 @@
+rank-3 contraction map (784, 3136), rank 784, built in 5s
+
+================ ground (pure)
+|lambda_3| 0.403  |lambda_4| 0.268  |Tr lambda_3| 0.175  |Tr lambda_4| 0.103  |Tr Tr lambda_4| 0.068
+exact R_n (commutators):  +0.000000e+00  -3.940419e-01  -0.000000e+00  +4.064847e-01  +0.000000e+00  -8.002991e-01
+exact R_n (fit of traj):  -9.558115e-13  -3.940421e-01  -4.294339e-08  +4.064862e-01  -2.965273e-05  -8.012813e-01
+rank2 at kicked exact state: |F0 - exact g2dot|/|g2dot| 1.346e-01 ; |Tr_2 F0/(N-1) - exact g1dot| 5.885e-04 ; with delta_hard 2.869e-15 (|g1dot| 1.238e-01)
+   prediction: Tr_2 F0/(N-1) == exact gamma_1 EOM driven by gamma_2^eff = Tr_3 gamma_3^rec/(N-2):  |diff| 2.942e-04 ; |gamma_2^eff - gamma_2| 8.728e-02
+rank3 at kicked exact state: |rate - exact g3dot|/|g3dot| 1.149e-02 ; |Tr_3 rate/(N-2) - exact g2dot|/|g2dot| 6.494e-03 (projected 2.365e-14) ; |g1dot err| 5.481e-04 (projected 3.062e-15)
+   prediction: Tr_3 rate/(N-2) == exact gamma_2 EOM driven by gamma_3^eff = Tr_4 gamma_4^rec/(N-3):  |diff| 3.257e-03 ; |gamma_3^eff - gamma_3| 1.033e-01
+rank2/F0     R_n:  +2.061988e-13  -3.958860e-01  +3.880646e-09  +4.123354e-01  +2.337905e-05  -7.503883e-01   (7s)
+rank2/F0+P   R_n:  +2.630781e-13  -3.940421e-01  +1.068674e-08  +4.100380e-01  +4.599225e-05  -7.494154e-01   (10s)
+rank2/run    R_n:  -2.863255e-07  -3.957780e-01  -1.391399e-02  +2.645999e+00  -1.170719e+02  +4.059608e+03   (37s)
+rank3        R_n:  +2.471545e-13  -3.945332e-01  +1.524700e-08  +4.024598e-01  +7.801685e-05  -7.843492e-01   (32s)
+rank3+P      R_n:  -4.092135e-14  -3.940421e-01  -8.198056e-09  +4.065605e-01  -3.668309e-05  -7.936705e-01   (49s)
+
+================ Gibbs kT=0.5 (mixed)
+|lambda_3| 0.193  |lambda_4| 0.366  |Tr lambda_3| 0.158  |Tr lambda_4| 0.214  |Tr Tr lambda_4| 0.212
+exact R_n (commutators):  +0.000000e+00  -1.423319e+00  +0.000000e+00  +9.915492e-01  +0.000000e+00  -9.783048e-01
+exact R_n (fit of traj):  -7.613070e-13  -1.423318e+00  -5.580657e-09  +9.915489e-01  -2.912645e-05  -9.773607e-01
+rank2 at kicked exact state: |F0 - exact g2dot|/|g2dot| 6.236e-02 ; |Tr_2 F0/(N-1) - exact g1dot| 9.580e-04 ; with delta_hard 1.337e-15 (|g1dot| 1.498e-01)
+   prediction: Tr_2 F0/(N-1) == exact gamma_1 EOM driven by gamma_2^eff = Tr_3 gamma_3^rec/(N-2):  |diff| 4.790e-04 ; |gamma_2^eff - gamma_2| 7.898e-02
+rank3 at kicked exact state: |rate - exact g3dot|/|g3dot| 3.404e-02 ; |Tr_3 rate/(N-2) - exact g2dot|/|g2dot| 1.283e-02 (projected 1.574e-14) ; |g1dot err| 7.592e-04 (projected 1.720e-15)
+   prediction: Tr_3 rate/(N-2) == exact gamma_2 EOM driven by gamma_3^eff = Tr_4 gamma_4^rec/(N-3):  |diff| 5.486e-03 ; |gamma_3^eff - gamma_3| 2.145e-01
+rank2/F0     R_n:  -1.818268e-14  -1.424964e+00  +2.796083e-09  +9.877090e-01  +1.646601e-05  -9.801247e-01   (7s)
+rank2/F0+P   R_n:  +1.226850e-13  -1.423318e+00  +1.591453e-09  +9.786123e-01  +4.602430e-06  -9.584704e-01   (10s)
+rank2/run    R_n:  +5.868798e-14  -1.424964e+00  +3.292290e-03  +9.811248e-01  -5.186280e-03  -9.682897e-01   (38s)
+rank3        R_n:  -2.356322e-13  -1.421936e+00  -1.284069e-09  +9.958308e-01  -2.130529e-06  -1.011548e+00   (33s)
+rank3+P      R_n:  +1.826521e-13  -1.423318e+00  +2.200933e-09  +9.911698e-01  +1.002013e-05  -9.942729e-01   (49s)
+
+Relative errors |R_n - R_n^exact| / |R_n^exact| for odd n; absolute R_n for even n (exact 0)
+== ground (pure)
+  exact(fit)   n=1 3.42e-07  n=2 [-4.3e-08]  n=3 3.81e-06  n=4 [-3.0e-05]  n=5 1.23e-03
+  rank2/F0     n=1 4.68e-03  n=2 [+3.9e-09]  n=3 1.44e-02  n=4 [+2.3e-05]  n=5 6.24e-02
+  rank2/F0+P   n=1 3.43e-07  n=2 [+1.1e-08]  n=3 8.74e-03  n=4 [+4.6e-05]  n=5 6.36e-02
+  rank2/run    n=1 4.41e-03  n=2 [-1.4e-02]  n=3 5.51e+00  n=4 [-1.2e+02]  n=5 5.07e+03
+  rank3        n=1 1.25e-03  n=2 [+1.5e-08]  n=3 9.90e-03  n=4 [+7.8e-05]  n=5 1.99e-02
+  rank3+P      n=1 3.43e-07  n=2 [-8.2e-09]  n=3 1.86e-04  n=4 [-3.7e-05]  n=5 8.28e-03
+== Gibbs kT=0.5 (mixed)
+  exact(fit)   n=1 6.13e-07  n=2 [-5.6e-09]  n=3 3.78e-07  n=4 [-2.9e-05]  n=5 9.65e-04
+  rank2/F0     n=1 1.16e-03  n=2 [+2.8e-09]  n=3 3.87e-03  n=4 [+1.6e-05]  n=5 1.86e-03
+  rank2/F0+P   n=1 6.13e-07  n=2 [+1.6e-09]  n=3 1.30e-02  n=4 [+4.6e-06]  n=5 2.03e-02
+  rank2/run    n=1 1.16e-03  n=2 [+3.3e-03]  n=3 1.05e-02  n=4 [-5.2e-03]  n=5 1.02e-02
+  rank3        n=1 9.72e-04  n=2 [-1.3e-09]  n=3 4.32e-03  n=4 [-2.1e-06]  n=5 3.40e-02
+  rank3+P      n=1 6.13e-07  n=2 [+2.2e-09]  n=3 3.83e-04  n=4 [+1.0e-05]  n=5 1.63e-02
