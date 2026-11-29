@@ -461,3 +461,23 @@ in the Frobenius metric, but the `γ_1 λ_3` collision part and the `sep` source
 point near the Gibbs state and its Jacobian there; (c) an extensive replacement for the min-norm contraction
 correction, which both F0+P and this EOM need.
 
+
+## 9. Addendum (interactive session, 2026-11-29): which constraint fails first
+
+`tools/visible_constraint_timeline.py`, `results/visible_constraint_timeline_H4.log`. Run `(X,Φ)+T`, `L = 1`, RK4
+dt = 0.01 from the kicked FCI Gibbs state. Every 0.5 a.u.: min eig of D/Q/G of `X` (the only cones `T` acts on) and
+min eig of `Mat_3` on sorted triples (D3) of the 3-RDM the Φ equation runs on,
+`γ_3^vis = sep_3(γ_1, λ_2) + B⁺(δ_H + Φ_⊥)`, which nothing constrains.
+
+- t = 0: exact D3 clearance 1.8e-3; `γ_3^vis` 5.3e-5. The min-norm lift already removes 97% of the clearance (the
+  hidden part of λ_3 carries it). Unkicked: exact γ_3 D3 ≥ 0, `γ_3^vis` ≥ 0 at Gibbs; at the ground state
+  `γ_3^vis` is −7.7e-2 already at t = 0 (`sep_3` alone −1.3e-1) — `tools/visible_lift_d3.py` (full M³ matrix).
+- `γ_3^vis` leaves D3 at t ≈ 1 a.u. and reaches −3.0e-2 at t = 5 and −5.9e-2 at t = 9.5, while every pair cone of
+  `X` is still interior and *opening* (D 1.0e-2 → 2.0e-2 at t = 3.5).
+- The first pair cone (Q) reaches the boundary at t ≈ 7; `T` then holds it at 1e-4–5e-4 for ~2.5 a.u. (it does act),
+  until D falls through at t ≈ 9.5.
+
+Reading: the failure starts in the Φ sector, ~6 a.u. before `X` touches any cone; the pair-level tangent term is not
+the first thing to fail. Untested: whether constraining `γ_3^vis` (rank-3 cones D3/Q3/T1/T2, affine forms in
+`tools/rank3_cones.py`) also removes the linear instability of §7.3, which exists at the exact state where
+`γ_3^vis` is still (barely) inside D3.
