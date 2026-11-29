@@ -6,7 +6,7 @@ DEFINITIONS (no approximation is tested here; this is linear algebra on exact ob
   gamma_k[p1..pk; q1..qk] = <a+_p1..a+_pk a_qk..a_q1>.
   Exact hierarchy:  d gamma_{k-1}/dt = Drift_{k-1}[h, V; gamma_{k-1}] + C_k[gamma_k].
   C_k = the LINEAR map gamma_k -> (its contribution to d gamma_{k-1}/dt): the gamma_k terms of the Wick list
-        qdiss.eom.wick.terms(k-1)  (C_3 from terms(2): 4 terms; C_4 from terms(3): 12 terms), each 1/4 V contracted
+        qdiss.eom.wick.terms(k-1)  (C_3 from terms(2): 8 terms; C_4 from terms(3): 12 terms), each 1/4 V contracted
         with gamma_k over three indices.
   SPACES. All maps are taken on Hermitian tensors antisymmetric in the upper and in the lower index set, packed
   on sorted index tuples: gamma_k <-> Hermitian C(M,k) x C(M,k) matrix, a REAL vector space of dimension C(M,k)^2
