@@ -1,0 +1,12 @@
+operator spaces on the N = 4 sector: dim V_2 = 784, V_3 = 3136, full = 4900
+
+=== (1) linear response at the FCI Gibbs state (kT = 0.5): sticks  frequency (strength), strength = 2|amplitude|
+  exact (direct formula) 0.820 (0.6100)  0.446 (0.1559)  0.544 (0.1492)  0.954 (0.1194)  0.901 (0.1188)  0.625 (0.0769)  0.439 (0.0709)  0.803 (0.0547) | M1 1.42329 M3 0.99150 M5 0.97830 
+  ME k = 2               0.930 (0.4412)  0.788 (0.3601)  0.509 (0.2978)  0.754 (0.2261)  0.465 (0.1231)  0.403 (0.0813)  0.867 (0.0650)  0.579 (0.0565) | M1 1.42345 M3 0.99188 M5 0.96925 | generator anti-Hermitian to 6e-16; cond(KM Gram) 1.4e+02
+  ME k = 3               0.818 (0.4341)  0.828 (0.2061)  0.450 (0.1614)  0.545 (0.1485)  0.810 (0.0906)  0.959 (0.0888)  0.622 (0.0807)  0.441 (0.0651) | M1 1.42333 M3 0.99142 M5 0.97819 | generator anti-Hermitian to 2e-15; cond(KM Gram) 4.4e+02
+  full space (check)     0.820 (0.6100)  0.446 (0.1559)  0.544 (0.1492)  0.954 (0.1194)  0.901 (0.1188)  0.625 (0.0769)  0.439 (0.0709)  0.803 (0.0547) | M1 1.42329 M3 0.99150 M5 0.97830 | generator anti-Hermitian to 2e-16; cond(KM Gram) 1.3e+03
+
+=== (2) propagation from the kicked (0.3) FCI Gibbs state, RK4 dt = 0.02
+  exact: min eig D/Q/G over run 1.04e-02 1.77e-02 3.52e-02 (same convention as below)
+  ME k = 2, T = 200: dipole rms err 0-5 0.00308 | 0-25 0.05202 | 25-50 0.22683 | 100-200 0.18179 || min eig D/Q/G 9.59e-03 1.60e-02 2.69e-02 | max |E - E0| 1.3e-09 Ha | max |S - S0| 2.4e-09 | |K| 61.45 -> 60.72 | 3161s
+  ME k = 3, T = 100: dipole rms err 0-5 0.00010 | 0-25 0.00591 | 25-50 0.01650 | 100-200 nan || min eig D/Q/G 1.04e-02 1.72e-02 3.52e-02 | max |E - E0| 1.2e-09 Ha | max |S - S0| 6.0e-10 | |K| 61.45 -> 60.85 | 19239s

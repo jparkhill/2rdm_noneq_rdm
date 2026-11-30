@@ -60,10 +60,49 @@ Status tags: V = verified numerically, A = analytic argument only, ? = not teste
 | Entropy / spectrum of ρ | not defined | not defined | not defined | not defined | entropy conserved V | ? |
 | Gibbs state is a fixed point | no (static rate 0.027) V | no | no (0.018) V | no | yes, exactly A | yes A |
 | Every stationary state is a fixed point | no | no | no | no | only if its K is two-body | yes A |
-| No growing modes at Gibbs | 16 modes, 0.002/a.u. V | ? | 271 modes, 0.098/a.u. V | ? (overdamped with bath) | yes (Mori, Kubo–Mori metric) A | ? |
-| M_3 at Gibbs | 1.3e-2 V | 4.9e-3, R_4 broken V | 2.9e-4 V | 3.8e-4 with P V | exact A | ? |
+| No growing modes at Gibbs | 16 modes, 0.002/a.u. V | ? | 271 modes, 0.098/a.u. V | ? (overdamped with bath) | yes: generator anti-Hermitian to 2e-15 at k=2 and k=3 V | ? |
+| M_3 at Gibbs | 1.3e-2 V | 4.9e-3, R_4 broken V | 2.9e-4 V | 3.8e-4 with P V | k=2: M_1, M_3 equal to exact within the 3-decimal stick rounding (1.6e-4, 3.8e-4), M_5 off 9e-3; k=3: M_5 off 1e-4 V | ? |
 | Extensivity | F0 yes; min-norm P no V | no | no V | yes without P | yes A | expected, unproven |
 | Lipschitz | yes | yes (softplus) | yes V | yes | interior yes; κ diverges at cone boundary | same |
 | Order-general | — | — | no small closed space V | — | yes; rank 1 = mean field V | yes A |
 | Cost | M^6 | M^6 | M^8 V | M^8 V | exact: exponential; leading order est. M^6–M^7, underived | needs eigenbasis of H: exponential, no cheap route known |
-| Poles vs FCI (Gibbs, 200 a.u. cosine) | 0.48 V | wrong (thermal runs) V | none (diverges) V | 0.85 V | ? | ? |
+| Poles vs FCI (Gibbs, 200 a.u. cosine) | 0.48 V | wrong (thermal runs) V | none (diverges) V | 0.85 V | k=2: 0.65 (main line 0.820 split into 0.930 + 0.788); k=3: 0.99 on 100 a.u. (rank 3 λ4=0: 0.96) V | ? |
+
+## Propagating the maximum-entropy closure (2026-11-29)
+
+`tools/me_propagate.py`, log `results/me_propagate_H4.log`. Equation: `dK/dt = P_k(−i[H,K])`, `K = −log ρ` restricted to
+operators of body rank ≤ k on the N = 4 sector (dimension 784 for k = 2, 3136 for k = 3, 4900 full), `P_k` the
+Kubo–Mori-orthogonal projector at the current `ρ = e^{−K}/Z`. Solved exactly (exponential cost): this tests the closure,
+not an affordable evaluation of it. H4 trapezoid, kT = 0.5, kick `exp(−i 0.3 μ_x)` on the state, no bath, RK4 dt = 0.02.
+
+Linear response at the FCI Gibbs state, sticks as frequency in Ha (strength); `M_n = Σ strength · frequency^n`, computed
+from frequencies rounded to 3 decimals, so differences below ~4e-4 are not significant.
+
+| | strongest lines | M_1 | M_3 | M_5 |
+|---|---|---|---|---|
+| exact | 0.820 (0.610) 0.446 (0.156) 0.544 (0.149) 0.954 (0.119) 0.901 (0.119) 0.625 (0.077) 0.439 (0.071) 0.803 (0.055) | 1.42329 | 0.99150 | 0.97830 |
+| ME k = 2 | 0.930 (0.441) 0.788 (0.360) 0.509 (0.298) 0.754 (0.226) 0.465 (0.123) 0.403 (0.081) 0.867 (0.065) 0.579 (0.057) | 1.42345 | 0.99188 | 0.96925 |
+| ME k = 3 | 0.818 (0.434) 0.828 (0.206) 0.450 (0.161) 0.545 (0.149) 0.810 (0.091) 0.959 (0.089) 0.622 (0.081) 0.441 (0.065) | 1.42333 | 0.99142 | 0.97819 |
+| full space (check) | identical to exact | 1.42329 | 0.99150 | 0.97830 |
+
+Generator anti-Hermitian in the Kubo–Mori metric to 6e-16 (k = 2), 2e-15 (k = 3): all poles real, no growing modes.
+
+Propagation: dipole rms error against exact per window (a.u.), spectrum cosine (Hann, 8x padding, 0.1–1.5 Ha, as in
+`tools/visible_report.py`), smallest eigenvalue of D/Q/G over the run. F0+P and rank 3 (`λ_4 = 0`) are the bath-free runs
+of docs/VISIBLE-CUMULANT.md; their exact trace agrees with this one to 2e-13.
+
+| | 0–5 | 0–25 | 25–50 | 50–100 | 100–200 | cos 100 | cos 200 | min D / Q / G | max energy drift (Ha) |
+|---|---|---|---|---|---|---|---|---|---|
+| exact signal rms / clearance | 0.329 | 0.188 | 0.135 | | 0.126 | | | 1.04e-2 / 1.77e-2 / 3.52e-2 | |
+| F0+P | 0.0088 | 0.066 | 0.276 | 0.167 | 0.196 | 0.63 | 0.48 | see VISIBLE-CUMULANT | 2e-4 |
+| rank 3, `λ_4 = 0` | 0.0021 | 0.025 | 0.131 | 0.184 | 0.214 | 0.96 | 0.85 | | 1.5e-3 |
+| ME k = 2 | 0.0031 | 0.052 | 0.227 | 0.232 | 0.182 | 0.80 | 0.65 | 9.6e-3 / 1.60e-2 / 2.69e-2 | 1.3e-9 |
+| ME k = 3 (100 a.u.) | 0.0001 | 0.0059 | 0.0165 | 0.049 | — | 0.99 | — | 1.04e-2 / 1.72e-2 / 3.52e-2 | 1.2e-9 |
+
+Entropy drift 2.4e-9 (k = 2), 6.0e-10 (k = 3).
+
+Reading. (i) Structure (real poles, positivity with the exact clearance, energy and entropy conservation) holds at two
+adjacent ranks. (ii) Rank 2 is not accurate: the main line splits and the trace error exceeds the signal by 25–50 a.u.
+(iii) Rank 3 is 8x more accurate than `λ_4 = 0` rank 3 at 25–50 a.u. (0.0165 vs 0.131) with identical state variables,
+so the closure matters at rank 3. Not shown: pure/ground row (singular limit `K → ∞`), any affordable `λ_{k+1}^{ME}`,
+the ME-incoherent variant, k = 3 beyond 100 a.u.
