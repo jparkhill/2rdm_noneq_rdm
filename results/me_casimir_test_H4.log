@@ -1,0 +1,32 @@
+
+=== rank k = 2: dim V_k = 784, invisible dim = 4116
+  checks: |J_ME - Pi0 g^-1|/|J_ME| = 1.3e-15, Pi0 anti-Hermitian to 1.8e-16, consistency |B^dag Lift - 1| = 4.7e-14, max Re eig J_ME = 8.3e-14
+  (1) generic consistent perturbation of the invisible response; eps = |E| / |P_perp Lift_ME|; |J_ME|_2 = 3.029
+      seed 0 eps 1e-03: |dJ|/|J| 1.4e-04  max growth rate 4.744e-05 /a.u.  growing modes 392 of 784
+      seed 0 eps 1e-02: |dJ|/|J| 1.4e-03  max growth rate 4.731e-04 /a.u.  growing modes 396 of 784
+      seed 0 eps 1e-01: |dJ|/|J| 1.4e-02  max growth rate 4.592e-03 /a.u.  growing modes 390 of 784
+      seed 1 eps 1e-03: |dJ|/|J| 1.5e-04  max growth rate 4.661e-05 /a.u.  growing modes 389 of 784
+      seed 1 eps 1e-02: |dJ|/|J| 1.5e-03  max growth rate 4.665e-04 /a.u.  growing modes 397 of 784
+      seed 1 eps 1e-01: |dJ|/|J| 1.5e-02  max growth rate 4.660e-03 /a.u.  growing modes 381 of 784
+  (2a) J = Pi0 (g^-1 + eps |g^-1|_2 Sym): another concave entropy
+      eps 1e-03: min eig G~ / min eig g^-1 = +0.998  max growth rate 3.648e-14  growing modes 0
+      eps 1e-02: min eig G~ / min eig g^-1 = +0.888  max growth rate 3.693e-14  growing modes 0
+      eps 1e-01: min eig G~ / min eig g^-1 = -6.623  max growth rate 8.373e-01  growing modes 102
+      eps 1e+00: min eig G~ / min eig g^-1 = -127.839  max growth rate 1.061e+01  growing modes 324
+  (2b) Pi0 from rho0 + tau, tau invisible to rank k, Gibbs kept a fixed point
+      dimension of admissible tau space: 3403
+      tau checks: |P_V tau| 6.5e-16, static rate |A tau| 1.6e-15
+      eps 1e-02: |Pi~ - Pi0|/|Pi0| 2.0e-03  min eig(rho0 + tau) +1.06e-04  max growth rate 4.620e-15  growing modes 0
+      eps 1e-01: |Pi~ - Pi0|/|Pi0| 2.0e-02  min eig(rho0 + tau) -4.57e-04  max growth rate 7.338e-15  growing modes 0
+      eps 1e+00: |Pi~ - Pi0|/|Pi0| 2.0e-01  min eig(rho0 + tau) -1.27e-02  max growth rate 3.565e-14  growing modes 0
+
+=== rank k = 3: dim V_k = 3136, invisible dim = 1764
+  checks: |J_ME - Pi0 g^-1|/|J_ME| = 3.9e-15, Pi0 anti-Hermitian to 2.6e-16, consistency |B^dag Lift - 1| = 2.9e-13, max Re eig J_ME = 2.7e-14
+  (1) generic consistent perturbation of the invisible response; eps = |E| / |P_perp Lift_ME|; |J_ME|_2 = 3.315
+      seed 0 eps 1e-03: |dJ|/|J| 2.8e-04  max growth rate 5.169e-05 /a.u.  growing modes 1523 of 3136
+      seed 0 eps 1e-02: |dJ|/|J| 2.8e-03  max growth rate 5.570e-04 /a.u.  growing modes 1537 of 3136
+      seed 0 eps 1e-01: |dJ|/|J| 2.8e-02  max growth rate 5.575e-03 /a.u.  growing modes 1523 of 3136
+      seed 1 eps 1e-03: |dJ|/|J| 2.8e-04  max growth rate 5.298e-05 /a.u.  growing modes 1546 of 3136
+      seed 1 eps 1e-02: |dJ|/|J| 2.8e-03  max growth rate 5.297e-04 /a.u.  growing modes 1570 of 3136
+      seed 1 eps 1e-01: |dJ|/|J| 2.8e-02  max growth rate 5.393e-03 /a.u.  growing modes 1550 of 3136
+  (2a) J = Pi0 (g^-1 + eps |g^-1|_2 Sym): another concave entropy
