@@ -1,0 +1,8 @@
+dim V_2 = 849; H in V_2 to 6.0e-12
+beta 2, g 1: mu = 0.09136; <N> = 4.000000; E = -4.480052
+prop G: beta 2 g 1 kick 0.3 T 200 dt 0.05; t = 0: dipole 3.22305 (exact 3.22305) E -4.418768 S 4.35529
+  t =    25: max|E-E0| 3.0e-02  max|S-S0| 5.7e-02  |K|/|K0| 1.0021  dipole rms err (exact readout) 0.0531, (1st-order readout) 0.0623  [exact signal rms 0.1676]  min eig D/Q/G exact-readout 1.5e-02 2.6e-02 3.5e-02 | 1st-order -1.7e-02 -1.1e-02 3.1e-02 | exact dyn 1.5e-02 2.6e-02 3.5e-02  (1851s)
+  t =    50: max|E-E0| 4.0e-02  max|S-S0| 6.4e-02  |K|/|K0| 0.9998  dipole rms err (exact readout) 0.1132, (1st-order readout) 0.1253  [exact signal rms 0.1229]  min eig D/Q/G exact-readout 1.3e-02 2.6e-02 3.4e-02 | 1st-order -2.3e-02 -1.1e-02 2.7e-02 | exact dyn 1.5e-02 2.6e-02 3.5e-02  (3698s)
+  t =    75: max|E-E0| 5.0e-02  max|S-S0| 8.5e-02  |K|/|K0| 0.9969  dipole rms err (exact readout) 0.1179, (1st-order readout) 0.1266  [exact signal rms 0.1098]  min eig D/Q/G exact-readout 1.3e-02 2.6e-02 3.2e-02 | 1st-order -2.3e-02 -1.1e-02 2.5e-02 | exact dyn 1.5e-02 2.6e-02 3.5e-02  (5561s)
+  t =   100: max|E-E0| 5.0e-02  max|S-S0| 8.5e-02  |K|/|K0| 1.0004  dipole rms err (exact readout) 0.1385, (1st-order readout) 0.1472  [exact signal rms 0.1059]  min eig D/Q/G exact-readout 1.3e-02 2.6e-02 3.2e-02 | 1st-order -2.3e-02 -1.1e-02 2.5e-02 | exact dyn 1.5e-02 2.6e-02 3.5e-02  (7798s)
+  t =   125: max|E-E0| 5.0e-02  max|S-S0| 8.5e-02  |K|/|K0| 1.0001  dipole rms err (exact readout) 0.1455, (1st-order readout) 0.1538  [exact signal rms 0.1013]  min eig D/Q/G exact-readout 1.3e-02 2.6e-02 3.2e-02 | 1st-order -2.3e-02 -1.1e-02 2.5e-02 | exact dyn 1.5e-02 2.6e-02 3.5e-02  (10351s)

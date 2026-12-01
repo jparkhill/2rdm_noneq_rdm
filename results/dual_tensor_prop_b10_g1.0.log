@@ -1,0 +1,11 @@
+dim V_2 = 849; H in V_2 to 1.5e-11
+beta 10, g 1: mu = 0.04852; <N> = 4.000000; E = -5.230872
+/home/john/qm/tools/dual_tensor.py:70: DeprecationWarning: __array_wrap__ must accept context and return_scalar arguments (positionally) in the future. (Deprecated NumPy 2.0)
+  return [dip(g1), En(g1, g2), float(-(p * np.log(np.clip(p, 1e-300, None))).sum()), float(np.real(np.trace(g1))), *cones(g1, g2), dip(a1), *cones(a1, a2), En(a1, a2), float(np.sqrt(abs(s[0]) ** 2 + (s[1].abs() ** 2).sum() + 0.25 * (s[2].abs() ** 2).sum()))]
+tensor prop G: beta 10 g 1 kick 0.3 T 200 dt 0.05; t = 0: dipole 3.24463 (exact 3.24463) E -5.181016 S 1.34001
+  t =    25: max|E-E0| 1.3e+00  max|S-S0| 1.0e+00  |K|/|K0| 1.0741  dipole rms err (exact readout) 0.3438, (1st-order readout) 0.1680  [exact signal rms 0.1804]  min eig D/Q/G exact-readout 2.7e-05 3.2e-05 1.1e-04 | 1st-order -6.4e-02 -7.3e-02 -7.5e-02 | exact dyn 2.8e-05 4.1e-05 1.1e-04  (404s)
+  t =    50: max|E-E0| 1.6e+00  max|S-S0| 1.3e+00  |K|/|K0| 6.9371  dipole rms err (exact readout) 0.6796, (1st-order readout) 0.7611  [exact signal rms 0.1657]  min eig D/Q/G exact-readout 1.2e-07 3.5e-11 7.2e-10 | 1st-order -3.5e-01 -3.4e-01 -3.8e-01 | exact dyn 2.8e-05 4.1e-05 1.1e-04  (789s)
+  t =    75: max|E-E0| 3.1e+00  max|S-S0| 1.3e+00  |K|/|K0| 54.4902  dipole rms err (exact readout) 1.0126, (1st-order readout) 1.1180  [exact signal rms 0.1626]  min eig D/Q/G exact-readout -4.0e-16 -2.3e-15 -1.3e-15 | 1st-order -3.5e-01 -3.4e-01 -3.8e-01 | exact dyn 2.8e-05 4.1e-05 1.1e-04  (1031s)
+  t =   100: max|E-E0| 3.4e+00  max|S-S0| 1.3e+00  |K|/|K0| 902.8890  dipole rms err (exact readout) 1.1809, (1st-order readout) 1.2438  [exact signal rms 0.1641]  min eig D/Q/G exact-readout -5.5e-16 -2.3e-15 -1.3e-15 | 1st-order -3.5e-01 -3.4e-01 -3.8e-01 | exact dyn 2.8e-05 4.1e-05 1.1e-04  (1217s)
+  t =   125: max|E-E0| 3.5e+00  max|S-S0| 1.3e+00  |K|/|K0| 13465.5018  dipole rms err (exact readout) 1.2663, (1st-order readout) 1.3349  [exact signal rms 0.1655]  min eig D/Q/G exact-readout -5.5e-16 -2.3e-15 -1.4e-15 | 1st-order -3.5e-01 -3.4e-01 -3.8e-01 | exact dyn 2.8e-05 4.1e-05 1.1e-04  (1402s)
+DIVERGED at t = 143.35

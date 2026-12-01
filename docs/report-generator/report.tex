@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref}
+\newcommand{\ad}{a^\dagger}
+\newcommand{\St}{\tilde S}
+\title{Second pass: from an entropy functional of the densities to propagating the generator\\[4pt]\large What failed in the density-functional closure (B2), what replaces it, and what the tests show}
+\author{qm project, H$_4$ test harness}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\section*{Summary}
+\begin{itemize}
+\item \textbf{The density-functional closure of the first report (B2) is not usable in the typical regime.} Its stationary state is the minimum of a second-order entropy functional. That functional is exact without interaction and has errors of third order in the interaction at high temperature, but at low temperature its minimum runs away: at full coupling the energy is 0.23~Ha too low at $kT=0.5$~Ha and 17.9~Ha too low at $kT=0.025$~Ha. The expansion is valid only when the correlation energy per orbital pair is small compared with $kT$. An earlier statement of mine that it reduces to second-order perturbation theory (MP2) at zero temperature was wrong.
+\item \textbf{Replacement: propagate the generator.} Write the state as $\rho=e^{-K}/Z$ and propagate the one- and two-body parts of $K$. The thermal state is then exactly $K=\beta(H-\mu N)$, with nothing to minimise, and it is an exact fixed point of every closure considered. The closure is a projection of the three-body part of $-i[H,K]$ back onto one- and two-body operators. This is a rank-2 theory: $\lambda_2$ is free, and $\lambda_3$ and higher are functions of $K$.
+\item \textbf{With the exact (Kubo--Mori) projector the rank-2 flow is stable and, in the weakly correlated low-temperature regime, accurate.} At $\beta=10$, interaction scaled by 0.3, kick 0.3, 200~a.u.: energy conserved to $5\times10^{-6}$~Ha, spectrum cosine 0.999, the three main lines at 0.686, 0.513, 0.294~Ha against 0.686, 0.513, 0.298 exact. This projector costs as much as the exact problem; it is a reference.
+\item \textbf{The cheap projector (normal ordering relative to a Gaussian reference, $M^6$, no linear solve) is now a tensor code, and it is not good enough.} It reproduces the linear-response spectrum at weak coupling (cosine 0.98 against 0.997), but in propagation it conserves neither energy nor particle number: errors of 0.03--0.14~Ha and 0.02--0.18 electrons over 200~a.u., and it diverges at $t=143$~a.u.\ at $\beta=10$, full coupling.
+\item \textbf{A first-order perturbative readout of the densities from $K$ is not good enough either.} It gives slightly negative $D$, $Q$, $G$ eigenvalues and energy errors of 0.03--0.35~Ha at the thermal state.
+\item \textbf{Where this leaves the programme.} The structure is right and the accuracy target is reachable at rank 2 in the typical regime. Two polynomial-cost pieces are missing: a projector that keeps the conservation laws, and a second-order readout. Both are stated as concrete derivations in Section~\ref{sec:next}. Nothing here has been tested at rank 3, so no statement in this report is order-general yet.
+\end{itemize}
+
+\section{Setting and notation}
+\begin{description}
+\item[System.] H$_4$, asymmetric trapezoid, STO-3G, $M=8$ spin orbitals. Hamiltonian $H=\sum_{pq}h_{pq}\ad_pa_q+\tfrac g4\sum_{ptqu}V_{pt,qu}\,\ad_p\ad_ta_ua_q$, with $V$ antisymmetrised and $g$ a scale on the interaction ($g=1$ is the molecule; $g=0.3$ is the weakly correlated test). $N=\sum_p\ad_pa_p$.
+\item[Ensemble.] Grand canonical in the full Fock space of dimension $2^8=256$; the chemical potential $\mu$ is set so that $\langle N\rangle=4$ in the exact thermal state. $\beta=1/kT$ in Ha$^{-1}$; $\beta=2$ is the hot case of the first report, $\beta=10$ the cold one.
+\item[Densities.] $\gamma_1{}_{pq}=\langle\ad_pa_q\rangle$; $\gamma_2{}_{pt,qu}=\langle\ad_p\ad_ta_ua_q\rangle$; cumulant $\lambda_2{}_{pt,qu}=\gamma_2{}_{pt,qu}-\gamma_1{}_{pq}\gamma_1{}_{tu}+\gamma_1{}_{pu}\gamma_1{}_{tq}$. $\lambda_3$ is the connected part of the three-particle density.
+\item[Positivity matrices.] $D=\gamma_2$, $Q_{pq,rs}=\langle a_pa_q\ad_s\ad_r\rangle$, $G_{pq,rs}=\langle\ad_pa_q\ad_sa_r\rangle$; all positive semidefinite for a physical state. ``Clearance'' is the smallest eigenvalue in the exact state.
+\item[Generator.] $K=k_0+\sum_{pq}k_{pq}\ad_pa_q+\tfrac14\sum_{ptqu}x_{pt,qu}\ad_p\ad_ta_ua_q$, Hermitian, $x$ antisymmetrised; $\rho=e^{-K}/Z$, $Z=\mathrm{Tr}\,e^{-K}$. The set of such operators is called $V_2$ (dimension $1+64+784=849$ here).
+\item[Kubo--Mori inner product of a state $\sigma=e^{-F}/Z_F$.] $(A,B)_\sigma=\int_0^1\!ds\,\mathrm{Tr}[\sigma^{s}A^\dagger\sigma^{1-s}B]-\langle A^\dagger\rangle_\sigma\langle B\rangle_\sigma$. It is the response function: if $F\to F+\delta F$ then $\delta\langle A\rangle=-(A,\delta F)_\sigma$.
+\item[Test protocol.] Thermal state, then the kick $e^{-i\kappa\mu_x}$ applied to the state ($\mu_x$ the dipole operator, $\kappa=0.3$), then 200~a.u.\ without a bath. Spectra: Hann window, cosine = normalised overlap of amplitude spectra between 0.1 and 1.5~Ha.
+\end{description}
+
+\section{Perturbative order, restated}
+Orders are counted relative to a Gaussian reference state $\sigma=e^{-f}/Z_f$, $f=\sum f_{pq}\ad_pa_q$, with occupations $n=1/(e^{f}+1)$. The small parameter is the two-body part $x$ of the generator. Then:
+\begin{center}\begin{tabular}{ll}\toprule
+quantity & order\\\midrule
+$x$, and $\lambda_2=-w\,x$ (in the eigenbasis of $f$; $w$ defined in Eq.~\eqref{eq:w}) & first\\
+change of the occupations away from the reference & second\\
+$\lambda_k$, $k\ge3$ & $k-1$\\\bottomrule
+\end{tabular}\end{center}
+At the thermal state $x=\beta gV$, so the expansion parameter is $\beta g V$ against the occupation factors, not $gV$ against an orbital gap. This is why temperature matters below. In the eigenbasis of $f$ with eigenvalues $\varepsilon_k$ and $n_k=1/(e^{\varepsilon_k}+1)$, $\bar n_k=1-n_k$,
+\begin{equation}\label{eq:w}
+w_{kl,mn}=\frac{B-A}{\ln B-\ln A},\qquad A=n_kn_l\bar n_m\bar n_n,\quad B=\bar n_k\bar n_ln_mn_n ,
+\end{equation}
+which at low temperature tends to $n_kn_l\bar n_m\bar n_n/(\varepsilon_m+\varepsilon_n-\varepsilon_k-\varepsilon_l)$, an occupation factor over an energy denominator in units of $kT$.
+
+\section{What went wrong with the density-functional closure (B2)}
+B2 propagates $\gamma_1,\gamma_2$ and fixes $\lambda_3$ by requiring that the flow conserve the model entropy
+$\St=S_1(\gamma_1)-\tfrac12\sum_{k<l,\,m<n}|\lambda_2{}_{kl,mn}|^2/w_{kl,mn}$, where $S_1=-\sum_k(n_k\ln n_k+\bar n_k\ln\bar n_k)$ and $n_k$ are the eigenvalues of $\gamma_1$. Its stationary state minimises $\langle H\rangle-\mu\langle N\rangle-\St/\beta$. Four defects were found.
+
+\paragraph{1. The functional is grand canonical; the first report tested it in the $N=4$ space.} The 0.10~Ha energy error reported there is present without any interaction ($+0.0998$~Ha at $g=0$, $0.1020$ at $g=1$). Of it, $+0.0950$ is the difference between Fermi--Dirac occupations (what $S_1$ produces) and the exact fixed-$N$ occupations, and $+0.005$ is the penalty term acting on the cumulant that a fixed-$N$ ensemble has even without interaction (norm 0.158). All tests below are therefore grand canonical.
+
+\paragraph{2. In its own ensemble it is exact at $g=0$ and third-order accurate, but strongly over-correlated at full coupling.} At $\beta=2$, errors in the grand potential, energy, particle number and $\gamma_1$ scale as $g^{2.9}$ and the error in $\lambda_2$ as $g^{1.9}$; Hartree--Fock errors scale as $g^{1.9}$. At $g=1$ the energy is $-0.229$~Ha from exact (Hartree--Fock: $+0.172$) and $\|\lambda_2\|=0.256$ against 0.133 exact. The stationary $\lambda_2$ equals $-\beta g\,w V$: B2's statics are an $M^5$, first-order-amplitude theory regardless of the cost of its dynamics.
+
+\paragraph{3. It collapses at low temperature.} Energy error of the minimum (Ha) and smallest eigenvalue of $D$:
+\begin{center}\small\begin{tabular}{lccccc}\toprule
+$\beta$ & 2 & 5 & 10 & 20 & 40\\\midrule
+$g=1$: energy error, functional & $-0.229$ & $-0.705$ & $-2.88$ & $-7.83$ & $-17.9$\\
+$g=1$: energy error, thermal Hartree--Fock & $+0.172$ & $+0.079$ & $+0.012$ & $+0.042$ & $+0.054$\\
+$g=1$: smallest eigenvalue of $D$, functional & $+0.005$ & $-0.068$ & $-0.33$ & $-0.93$ & $-2.1$\\
+$g=0.3$: energy error, functional & $-0.0069$ & $-0.0023$ & $+0.0016$ & & \\
+$g=0.3$: smallest eigenvalue of $D$, functional (exact) & $0.0211$ ($0.0229$) & $-0.0005$ ($0.0002$) & $-0.0045$ ($0.0000$) & & \\\bottomrule
+\end{tabular}\end{center}
+At $g=0.3$, $\beta=40$ the correlation energy is $-0.0183$~Ha against $-0.0054$ exact and $-0.0042$ from zero-temperature MP2 on the Hartree--Fock solution. The cause: the penalty $-|\lambda_2|^2/w$ is the second-order expansion of an entropy about a Gaussian state, and it has no barrier. The energy gained by growing $\lambda_2$ is linear in $\lambda_2$ and the entropy cost is $kT|\lambda_2|^2/2w$, so the optimum grows as $\beta$; and because the occupations are optimised too, they move toward $\tfrac12$ where $w$ is largest. The expansion is valid when the correlation energy per pair is small against $kT$. Low-temperature weakly correlated states, which are the typical case, are outside that.
+
+\paragraph{4. Its entropy order and its closure order do not match (derived on paper, not tested numerically).} A second-order entropy leaves a second-order residual in the condition that the flow conserve it. In B2 the only freedom available to cancel that residual is $\lambda_3$, which enters the condition multiplied by the first-order quantity $x$. So $\lambda_3$ is forced to be first order, where the counting of Section~2 says second, and the linear problem that determines it becomes ill-conditioned as the correlation weakens.
+
+\section{Generator flow: derivation}\label{sec:eom}
+\paragraph{Exact starting point.} Under $H$, $\rho(t)=e^{-iHt}\rho(0)e^{iHt}$, so $K(t)=e^{-iHt}K(0)e^{iHt}$ and
+\begin{equation}\dot K=-i[H,K]\quad\text{exactly.}\end{equation}
+If $K\in V_2$, the commutator of the two two-body operators contains a three-body operator, so $K$ leaves $V_2$.
+\paragraph{The approximation.} Keep $K$ in $V_2$ by projecting:
+\begin{equation}\label{eq:flow}\dot K=P\big(-i[H,K]\big),\qquad P:\text{ a projection onto }V_2 .\end{equation}
+This is the only approximation. The state is always a genuine density matrix $e^{-K}/Z$, so densities read out from it exactly satisfy every positivity and trace condition; positivity is no longer something the closure has to earn. The thermal state $K=\beta(H-\mu N)$ gives $[H,K]=0$, so it is an exact fixed point for any $P$.
+\paragraph{Three projectors.}
+\begin{description}
+\item[Exact (Kubo--Mori) projector.] $P$ orthogonal in the inner product $(\cdot,\cdot)_\rho$ of the current state. Because $\delta\langle O\rangle=-(O,\delta K)_\rho$, this is the unique choice for which every one- and two-body expectation value moves at its exact instantaneous rate; it is the rank-2 maximum-entropy closure in different coordinates. It conserves $\langle H\rangle$ and $\langle N\rangle$: $d\langle H\rangle/dt=-(H,P[-i[H,K]])_\rho=-(H,-i[H,K])_\rho=0$, the middle step using $H\in V_2$ and the self-adjointness of $P$ in this inner product. Evaluating it needs $e^{-K}$: exponential cost.
+\item[Gaussian-reference projector.] $P$ orthogonal in the inner product of the Gaussian reference $\sigma=e^{-f}/Z_f$, with $f_{pq}=k_{pq}+\sum_{tu}x_{pt,qu}n_{ut}$ solved self-consistently with $n=1/(e^f+1)$. Operators normal-ordered relative to $\sigma$ with different numbers of operators are orthogonal in this inner product, so the projection is closed-form: write $-i[H,K]$ in normal order relative to $\sigma$ and delete the three-body part. No metric is built and no linear system is solved. The rate is the standard normal-ordered commutator of two two-body operators truncated at two-body rank, in the eigenbasis of $f$; the most expensive terms contract $V$ with $x$ over two shared indices, $M^6$. This is first order in the counting of Section~2: the true inner product differs from the Gaussian one at first order in $x$.
+\item[Hilbert--Schmidt projector.] State-independent trace inner product; the flow is linear in $K$. Included as a control.
+\end{description}
+\paragraph{Readout.} Densities must be computed from $K$. \emph{Exact readout}: diagonalise $K$ in Fock space (exponential cost, used here to isolate the projector error). \emph{First-order readout}: $\gamma_1=n$, $\lambda_2=-w\,x$ in the eigenbasis of $f$ ($M^5$).
+\paragraph{Implementation and check.} \texttt{tools/dual\_fock.py} builds all three projectors in Fock space by solving the $849\times849$ metric equation directly. \texttt{tools/dual\_tensor.py} is the tensor form of the Gaussian-reference flow; on a kicked, randomly perturbed complex $K$ its rate agrees with the Fock-space projection to $10^{-13}$. That comparison exposed a transposed reference occupation in the Fock-space code for complex $K$; all Gaussian-projector propagation numbers below are from the tensor code.
+
+\section{Linear response at the thermal state}
+Poles are the eigenvalues of the linearised flow; a nonzero real part is an exponentially growing mode. Cosine is against the exact stick spectrum (Gaussian broadening 0.01~Ha), exact readout.
+\begin{center}\small\begin{tabular}{lcccc}\toprule
+ & $\beta=2$, $g=1$ & $\beta=2$, $g=0.3$ & $\beta=10$, $g=1$ & $\beta=10$, $g=0.3$\\\midrule
+exact projector: cosine & 0.464 & 0.879 & 0.941 & 0.997\\
+Gaussian projector: cosine & 0.438 & 0.865 & 0.725 & 0.980\\
+Hilbert--Schmidt projector: cosine & 0.465 & 0.670 & 0.351 & 0.508\\
+exact projector: largest growth rate & $10^{-15}$ & $10^{-15}$ & $10^{-15}$ & $10^{-13}$\\
+Gaussian projector: largest growth rate & $1.3\times10^{-3}$ & $10^{-15}$ & $7.6\times10^{-2}$ & $9.0\times10^{-4}$\\
+Hilbert--Schmidt projector: largest growth rate & $10^{-15}$ & $10^{-15}$ & $10^{-15}$ & $10^{-15}$\\\bottomrule
+\end{tabular}\end{center}
+The hot, strongly correlated case tested in the first report ($\beta=2$, $g=1$) is the one where rank 2 itself is poor: even the exact projector reaches only 0.46. In the cold, weakly correlated case rank 2 is essentially exact. Forcing real poles on the Gaussian projector by antisymmetrising its generator was tried and discarded: the thermal state stops being a fixed point.
+
+\section{Propagation, kick 0.3, 200 a.u.}
+\begin{center}\small\begin{tabular}{llccccc}\toprule
+case & projector & max energy error & max $N$ error & dipole rms error by window & cosine\\
+ & & (Ha) & & 0--25 / 25--50 / 50--100 / 100--200 & \\\midrule
+$\beta=10$, $g=0.3$ & exact & $5.3\times10^{-6}$ & $2.3\times10^{-6}$ & 0.0002 / 0.002 / 0.006 / 0.019 & 0.999\\
+(signal rms 0.176) & Gaussian & 0.14 & 0.18 & 0.003 / 0.015 / 0.055 / 0.159 & 0.958\\\midrule
+$\beta=2$, $g=0.3$ & Gaussian & 0.029 & 0.025 & 0.003 / 0.019 / 0.101 / 0.164 & 0.914\\
+(signal rms 0.131) & exact & \multicolumn{4}{c}{not run (linear-response cosine 0.879)}\\\midrule
+$\beta=2$, $g=1$ & exact & $6.2\times10^{-8}$ & $1.1\times10^{-8}$ & 0.032 / 0.163 / 0.151 / 0.147 & 0.563\\
+(signal rms 0.090) & Gaussian & 0.050 & 0.013 & 0.054 / 0.152 / 0.162 / 0.166 & 0.568\\\midrule
+$\beta=10$, $g=1$ & Gaussian & \multicolumn{4}{c}{energy error 1.3~Ha by $t=25$; diverges at $t=143$~a.u.}\\
+(signal rms 0.164) & exact & \multicolumn{4}{c}{not run (linear-response cosine 0.941)}\\\bottomrule
+\end{tabular}\end{center}
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{prop.png}
+\caption{Rank-2 generator flow against exact dynamics. State variable: the one- and two-body parts of $K$; state $e^{-K}/Z$; densities read out exactly. Blue: exact (Kubo--Mori) projector, exponential cost. Red: Gaussian-reference projector, $M^6$ tensor code. Rows: the four ($\beta$, $g$) cases. Right column: absolute error in energy (solid) and particle number (dotted).}\end{figure}
+\begin{itemize}
+\item \textbf{Poles.} $\beta=10$, $g=0.3$: exact projector 0.686, 0.513, 0.294~Ha against exact 0.686, 0.513, 0.298; Gaussian projector 0.686, 0.505, 0.286. $\beta=2$, $g=1$: both projectors put the main line at 0.91--0.92~Ha against 0.823 exact; this is the rank-2 truncation, not the projector.
+\item \textbf{Trace errors.} With the exact readout $\mathrm{Tr}\,\gamma_1=\langle N\rangle$ and the $\gamma_2$ traces follow from a normalised state, so the only trace error is the drift of $\langle N\rangle$ in the table. For the Gaussian projector that is up to 0.18 electrons.
+\item \textbf{Positivity.} With the exact readout the smallest eigenvalues of $D$, $Q$, $G$ are positive by construction. They stay close to the exact clearance: for the Gaussian projector, smallest $D$ eigenvalue over the run 0.020 against 0.023 ($\beta=2$, $g=0.3$), $6.9\times10^{-7}$ against $8.2\times10^{-7}$ ($\beta=10$, $g=0.3$), 0.013 against 0.015 ($\beta=2$, $g=1$).
+\item \textbf{Why the Gaussian projector drifts.} The energy changes at the rate $-(H,P[-i[H,K]])_\rho$. The cancellation shown in Section~\ref{sec:eom} needs $P$ self-adjoint in the inner product of the true state; the Gaussian projector is self-adjoint in the reference's inner product. The drift is not an integration error: the exact-projector runs use the same integrator and step.
+\item \textbf{Not checked.} Step-size convergence of the Gaussian runs (one step, 0.05~a.u.). In the exact-projector run at $\beta=10$ the norm of $K$ grows to 18 times its initial value while every observable stays accurate; I have not established why. The likely reading is that near a pure state some directions of $K$ barely change the state, so $K$ is a poorly conditioned coordinate there.
+\end{itemize}
+
+\section{The first-order readout}
+At the thermal state (no dynamics), first-order readout against exact:
+\begin{center}\small\begin{tabular}{lcccc}\toprule
+ & $\beta=2$, $g=1$ & $\beta=2$, $g=0.3$ & $\beta=10$, $g=1$ & $\beta=10$, $g=0.3$\\\midrule
+energy error (Ha) & $-0.355$ & $-0.030$ & $-0.069$ & $-0.029$\\
+smallest eigenvalue of $D$ (exact) & $-0.002$ ($0.015$) & $0.019$ ($0.023$) & $-0.012$ ($3\times10^{-5}$) & $-0.005$ ($0$)\\\bottomrule
+\end{tabular}\end{center}
+The energy is too low because $\langle V\rangle$ evaluated with a first-order $\lambda_2$ is twice the second-order correlation energy; the compensating term is the second-order change of the occupations, which this readout omits. During the Gaussian-projector runs the first-order readout's smallest $D$ eigenvalue reaches $-0.003$ ($\beta=2$, $g=0.3$), $-0.035$ ($\beta=10$, $g=0.3$) and $-0.026$ ($\beta=2$, $g=1$).
+
+\section{Cost}
+\begin{center}\begin{tabular}{lll}\toprule
+piece & cost & status\\\midrule
+B2 statics (first-order $\lambda_2$ from $\gamma_1$) & $M^5$ & collapses at low temperature\\
+Gaussian-projector rate & $M^6$, no linear solve & tensor code, validated; not conservative\\
+first-order readout & $M^5$ & inadequate\\
+second-order readout & est.\ $M^6$ & not derived\\
+exact projector, exact readout & exponential & reference only\\\bottomrule
+\end{tabular}\end{center}
+The tensor run took 1100~s per 200~a.u.\ on a shared CPU against 13\,800~s for the Fock-space code on the GPU; most of the tensor run's time is the exact Fock-space readout done twice per a.u.\ for comparison, so this is not a measurement of the $M^6$ rate.
+
+\section{Screens and the two-rank test}
+\begin{description}
+\item[Lipschitz.] The Gaussian-projector rate contains no inverse: products of $V$, $x$, $f$ and smooth functions of the occupations. The self-consistent reference is a fixed point that I have not shown to be unique; the slow convergence seen at $\beta=10$, $g=1$ before divergence is a warning.
+\item[Extensivity.] Argued, not tested: for non-interacting fragments $K$ is a sum, the commutator and the normal-ordered contractions are connected, and the reference factorises.
+\item[Perturbative limit.] Met: $x=\beta gV$ at the thermal state.
+\item[Two adjacent ranks.] Not done. Everything here is a rank-2 statement. The rank-3 analogue (keep three-body terms in $K$, delete the normal-ordered four- and five-body parts) is defined but not coded.
+\end{description}
+
+\section{What to derive next}\label{sec:next}
+\begin{enumerate}
+\item \textbf{A conservative polynomial projector.} Energy and number conservation need $P$ self-adjoint in the true inner product on the directions $H$ and $N$. The cheapest candidate is the Gaussian inner product corrected to first order in $x$, which is what the order counting of Section~2 asks for anyway; the test is the energy and number drift in the four cases above.
+\item \textbf{A second-order readout} that includes the occupation change, tested first at the thermal state against the table in Section~7.
+\item \textbf{A coordinate that stays well-conditioned near pure states}, if the growth of $K$ at $\beta=10$ is confirmed to be conditioning.
+\item \textbf{Rank 3}, so that the construction can be called a hierarchy.
+\end{enumerate}
+
+\section*{Files}
+\texttt{tools/rung1\_static.py}, \texttt{tools/casimir\_static\_scan.py}, \texttt{tools/casimir\_static\_fock.py} (statics); \texttt{tools/dual\_fock.py} (Fock-space projectors, pole test, propagation); \texttt{tools/dual\_tensor.py} (tensor Gaussian-projector flow and its check); \texttt{tools/generator\_report.py} (figure and tables); logs in \texttt{results/}.
+\end{document}
