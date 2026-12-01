@@ -15,7 +15,7 @@ from scipy.optimize import brentq
 sys.path.insert(0, "."); sys.path.insert(0, "tools")
 import rank3_flow as r3
 MODE = sys.argv[1]; beta = float(sys.argv[2]) if len(sys.argv) > 2 else 2.0; g_ = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
-dev = "cuda"; Cx = torch.complex128; R64 = torch.float64; tn = lambda a: torch.as_tensor(np.asarray(a), dtype=Cx, device=dev)
+import os; dev = os.environ.get("QDEV", "cuda"); Cx = torch.complex128; R64 = torch.float64; tn = lambda a: torch.as_tensor(np.asarray(a), dtype=Cx, device=dev)
 S = r3.system("H4"); M = S["M"]; h = np.real(S["h"]); V = np.real(S["V"]); mu1 = np.real(np.asarray(S["mu1"])); Nbar = 4.0
 A = r3.fock_annihilators(M, device="cpu").numpy().real; Ad = A.transpose(0, 2, 1); dim = 1 << M
 Nop = sum(Ad[p] @ A[p] for p in range(M)); P2 = np.array([A[u] @ A[q] for q in range(M) for u in range(M)]); P2d = P2.transpose(0, 2, 1)
@@ -57,7 +57,7 @@ def vac_coeffs(Kb):
 def hf_ref(Kb, n0=None):
     k0, k1, x = vac_coeffs(Kb); n = np.eye(M) * 0.5 if n0 is None else n0
     for it in range(500):
-        f = k1 + np.einsum("ptqu,tu->pq", x, n); f = 0.5 * (f + f.conj().T); e, U = np.linalg.eigh(f); nn = (U / (np.exp(e) + 1)) @ U.conj().T; d = np.abs(nn - n).max(); n = 0.5 * n + 0.5 * nn
+        f = k1 + np.einsum("ptqu,tu->pq", x, n); f = 0.5 * (f + f.conj().T); e, U = np.linalg.eigh(f); nn = ((U / (np.exp(e) + 1)) @ U.conj().T).T; d = np.abs(nn - n).max()                # n[t,u] = <a+_t a_u> = [1/(exp(f)+1)]_ut (transpose was missing before 2026-12-01: wrong reference for complex K); n = 0.5 * n + 0.5 * nn
         if d < 1e-13: break
     return f, n, x, e, U
 def ref_blocks(f): return blk(np.einsum("pq,pab,qbc->ac", f, Ad, A, optimize=True))
