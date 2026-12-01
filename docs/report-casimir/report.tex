@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref}
+\newcommand{\St}{\tilde S}
+\newcommand{\Kt}{\tilde K}
+\newcommand{\ad}{a^\dagger}
+\title{A stable, parameter-free closure of the two-particle density-matrix equation from an approximate entropy\\[4pt]\large Status report: what was derived, what it costs, and what the 200 a.u.\ propagation showed}
+\author{qm project, H$_4$ test harness}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\section*{Summary}
+\begin{itemize}
+\item \textbf{What was propagated.} The exact equation of motion for the one- and two-particle reduced density matrices, with the three-particle cumulant $\lambda_3$ replaced by a function of the propagated densities. That function is fixed by one requirement: an approximate entropy $\St(\gamma_1,\gamma_2)$ must be conserved exactly by the flow. $\St$ contains no fitted number.
+\item \textbf{Stability: achieved.} From a kicked thermal state at $kT=0.5$~Ha, over 200 a.u., the energy is conserved to $3\times10^{-15}$~Ha, $\St$ to $1.5\times10^{-8}$, and the distance from the stationary state never exceeds its initial value. Nothing diverges.
+\item \textbf{Positivity: holds for a weak kick, fails by a small bounded amount for a strong one.} For kick strength 0.05 the two-particle matrices stay positive with at least 85\% of the equilibrium margin. For kick strength 0.3 the smallest eigenvalue of the two-particle matrix dips to $-2.1\times10^{-3}$ once, for about 1.5 a.u.\ near $t=20$, and never goes lower in 200 a.u.
+\item \textbf{Accuracy: poor.} The dipole spectrum is wrong. In the linear regime the main line sits at 0.742~Ha against 0.820~Ha exact, and the spectrum cosine with the exact one is 0.33 (kick 0.05) and 0.45 (kick 0.3). This is no better than the simplest existing rank-2 closure (0.48) and much worse than the rank-3 closure with $\lambda_4=0$ (0.85).
+\item \textbf{Cost.} The implementation used here works in the 70-dimensional many-body space and is a test harness, not a method. A tensor implementation is estimated at $M^7$ per iteration of an inner linear solve ($M$ = number of spin orbitals). That estimate is not yet backed by code.
+\item \textbf{Reading.} The construction delivers the stability it was designed for. The second-order entropy is too crude to give the right frequencies, and the response is strongly amplitude dependent where the exact dynamics is not. The entropy model is the part to improve.
+\end{itemize}
+
+\section{Setting and notation}
+\begin{description}
+\item[System.] H$_4$ in an asymmetric trapezoid, STO-3G basis, $M=8$ spin orbitals, $N=4$ electrons, so the many-body space has $\binom84=70$ determinants. Hamiltonian $H=\sum_{pq}h_{pq}\ad_pa_q+\tfrac14\sum_{pqrs}\bar V_{pq,rs}\ad_p\ad_qa_sa_r$, with $\bar V$ the antisymmetrised two-electron integrals.
+\item[Densities.] $\gamma_1{}_{pq}=\langle\ad_pa_q\rangle$, $\gamma_2{}_{pq,rs}=\langle\ad_p\ad_qa_sa_r\rangle$. Two-particle cumulant $\lambda_2{}_{pq,rs}=\gamma_2{}_{pq,rs}-\gamma_1{}_{pr}\gamma_1{}_{qs}+\gamma_1{}_{ps}\gamma_1{}_{qr}$. $\lambda_3$ is the connected part of $\gamma_3$ in the same sense.
+\item[Positivity matrices.] $D=\gamma_2$; $Q_{pq,rs}=\langle a_pa_q\ad_s\ad_r\rangle$; $G_{pq,rs}=\langle\ad_pa_q\ad_sa_r\rangle$. All three are positive semidefinite for any physical state. The \emph{clearance} is the smallest eigenvalue of each in the exact state; positivity errors are read against it.
+\item[Initial state.] Thermal at $kT=0.5$~Ha ($\beta=2$), then the kick $e^{-i\kappa\mu_x}$ applied to the state, $\mu_x$ the dipole operator and $\kappa$ the kick strength. No bath.
+\item[Rank-$k$ operators.] $V_k$ is the span of all products of at most $k$ creation and $k$ annihilation operators, restricted to the $N=4$ space. $\dim V_2=784$, $\dim V_3=3136$, out of $70^2=4900$.
+\end{description}
+
+\section{The stability criterion}
+Let $O_I$ be a Hermitian basis of $V_2$, $v_I=\langle O_I\rangle$ the propagated variables (784 real numbers equivalent to $\gamma_1,\gamma_2$), and $H=\sum_Jh_JO_J$. Any closure of the rank-2 equation has the form
+\begin{equation}
+\dot v_I=\sum_J\Pi_{IJ}(v)\,h_J,\qquad \Pi_{IJ}=-i\langle[O_I,O_J]\rangle ,
+\end{equation}
+where the commutator contains rank-3 operators whose expectation values the closure supplies. $\Pi$ is antisymmetric for any Hermitian reconstruction, which gives energy conservation: $\dot E=h\cdot\Pi h=0$.
+
+Stability needs one more structure. Suppose a function $\St(v)$ with gradient $\kappa_I=\partial\St/\partial v_I$ satisfies
+\begin{equation}\label{eq:casimir}
+\sum_J\Pi_{IJ}(v)\,\kappa_J(v)=0\quad\text{for every }v .
+\end{equation}
+Then $\dot{\St}=\kappa\cdot\Pi h=-h\cdot\Pi\kappa=0$. Both $E$ and $\St$ are conserved, hence so is $F=E-T\St$ for any $T$. If $\St$ is concave, $F$ is convex, its minimum is a fixed point (where $h=T\kappa$), and its level sets are closed surfaces around that fixed point which a trajectory cannot leave. Linearised at the fixed point the generator is $\Pi\cdot(-T\,\partial^2\St)$, an antisymmetric matrix times a positive one, whose eigenvalues are purely imaginary: real poles, no growth.
+
+The exact dynamics has this structure with $\St$ the von Neumann entropy. A numerical test (earlier note, \texttt{docs/ME-STABILITY.md}) confirmed the criterion at ranks 2 and 3: breaking condition~\eqref{eq:casimir} by $\epsilon$ produces growing modes with rates linear in $\epsilon$; changing $\St$ while keeping it concave and keeping \eqref{eq:casimir} produces none.
+
+\section{Approximation A: the exact maximum-entropy closure (a reference, not a method)}
+\textbf{Definition.} The state is $\rho=e^{-K}/\mathrm{Tr}\,e^{-K}$ with $K\in V_k$. $K$ evolves by $\dot K=P_k(-i[H,K])$, $P_k$ the projection onto $V_k$ orthogonal in the Kubo--Mori metric of $\rho$. This is Robertson's equation (1966) without its memory integral.
+
+\textbf{Cost.} Exponential: it diagonalises a $70\times70$ matrix each step. It tests what the best possible closure of this type can do.
+
+\textbf{Results} (kick 0.3, $kT=0.5$): poles real; $D,Q,G$ positive throughout (smallest eigenvalue of $D$: $9.6\times10^{-3}$ at $k=2$, clearance $1.04\times10^{-2}$); energy drift below $2\times10^{-9}$. At $k=2$ the exact main line at 0.820~Ha is split into 0.930 and 0.788~Ha; spectrum cosine 0.65 over 200 a.u. At $k=3$ the lines agree to about 0.01~Ha, but $V_3$ is 64\% of the whole operator space, so that agreement is weak evidence.
+
+\section{Approximation B: the entropy-projected closure}
+The aim is to keep condition~\eqref{eq:casimir} with an entropy cheap enough to evaluate from the densities.
+
+\textbf{State variables.} $v$ (equivalently $\gamma_1$ and $\gamma_2$).
+
+\textbf{Ingredients.} A model entropy $\St(v)$; its gradient $\kappa=\nabla\St$; the two-body operator $\Kt=\sum_I\kappa_IO_I$.
+
+\textbf{Reconstruction.} Write the state as $\sigma=\sigma_2+\sum_jy_jC_j$, where $\sigma_2$ is the unique element of $V_2$ with the given $v$, and $C_j$ is a basis of the part of $V_3$ orthogonal to $V_2$ (2352 real coordinates $y$; these carry the rank-3 content, i.e.\ $\lambda_3$). The $y$ are fixed by demanding that the densities be stationary under the flow generated by $\Kt$:
+\begin{equation}\label{eq:inner}
+-i\,\mathrm{Tr}\big([O_I,\Kt]\,\sigma\big)=0\ \ \forall I\quad\Longleftrightarrow\quad M_K\,y=-r ,
+\end{equation}
+with $M_K{}_{Ij}=-i\,\mathrm{Tr}([O_I,\Kt]C_j)$ and $r_I=-i\,\mathrm{Tr}([O_I,\Kt]\sigma_2)$. Equation~\eqref{eq:inner} is exactly condition~\eqref{eq:casimir}. It has 784 equations for 2352 unknowns; the minimum-norm solution is taken. This linear solve is the ``inner loop''.
+
+\textbf{Equation of motion.} $\dot v_I=-i\,\mathrm{Tr}([O_I,H]\,\sigma)$: the exact rank-2 equation with the reconstructed rank-3 content.
+
+\textbf{What is exact and what is approximate.} Energy and $\St$ conservation are exact by construction. Everything physical is in the choice of $\St$: the frequencies, the stationary state, and the size of the region in which positivity holds.
+
+\textbf{A solvability requirement.} Of the 784 conditions in~\eqref{eq:inner}, the 64 with $O_I$ one-body contain no rank-3 operators, so $y$ cannot satisfy them; they must hold identically. They say that $\St$ does not change under a one-body unitary rotation of the orbitals. \emph{The model entropy must be orbital-rotation invariant.} Numerically, $M_K$ has rank 713 of 784 and 64 of the 71 unreachable directions are the one-body ones.
+
+\subsection{Three entropy models tried}
+\begin{description}
+\item[B0: quadratic in $v$, not rotation invariant.] Fails as predicted: the inner solve leaves a 36\% residual, $\St$ drifts by 73\% in 50 a.u., $D$ goes negative ($-9.8\times10^{-3}$). Kept as the demonstration of the invariance requirement.
+\item[B1: $S_1(\gamma_1)-\tfrac a2|\lambda_2|^2$ with $a$ fitted to this system.] A mechanism test only; it showed that an invariant entropy gives exact conservation and bounded motion. The fitted coefficient is not admissible in a method and its accuracy numbers are not reported.
+\item[B2: parameter-free second-order entropy.] The model used for all results below.
+\end{description}
+
+\subsection{The parameter-free entropy and where its kernel comes from}
+In the basis of natural orbitals (eigenvectors of $\gamma_1$, occupations $n_k$, $\bar n_k=1-n_k$), with $\lambda'$ the two-particle cumulant in that basis,
+\begin{equation}\label{eq:S}
+\St=\underbrace{-\sum_k\big[n_k\ln n_k+\bar n_k\ln\bar n_k\big]}_{S_1(\gamma_1)}\;-\;\frac12\sum_{k<l}\sum_{m<n}\frac{|\lambda'_{kl,mn}|^2}{w_{klmn}},
+\qquad w_{klmn}=\frac{B-A}{\ln B-\ln A},
+\end{equation}
+\[A=n_kn_l\bar n_m\bar n_n,\qquad B=\bar n_k\bar n_ln_mn_n .\]
+
+\emph{Derivation.} Among all states with a given $\gamma_1$ the one of largest entropy is the Gaussian (independent-particle) state $\rho_G\propto\exp(-\sum_k\varepsilon_k\ad_ka_k)$ with $n_k=1/(e^{\varepsilon_k}+1)$; its entropy is $S_1$ and its $\lambda_2$ is zero. A nonzero $\lambda_2$ therefore lowers the entropy, and to leading order the reduction is quadratic. To find the coefficient, add a normal-ordered two-body term $X=\sum_{k<l,m<n}x_{kl,mn}\{\ad_k\ad_la_na_m\}$ to the exponent. First-order perturbation theory for $e^{-(K_G+X)}$ gives $\lambda'_{kl,mn}=-w_{klmn}\,x_{kl,mn}$, where $w$ is the Kubo--Mori variance of the pair operator $O=\ad_k\ad_la_na_m$ in $\rho_G$:
+\[w=\int_0^1\!ds\,\langle O\,O^\dagger\rangle^{1-s}\langle O^\dagger O\rangle^{s}=\int_0^1\!ds\,A^{1-s}B^{s}=\frac{B-A}{\ln B-\ln A}.\]
+The two orderings are $A$ and $B$ by Wick's theorem; $B/A=e^{\varepsilon_k+\varepsilon_l-\varepsilon_m-\varepsilon_n}$ is detailed balance. The entropy to second order is $S_1-\tfrac12\sum x\,w\,x=S_1-\tfrac12\sum|\lambda'|^2/w$. This is the thermal analogue of the second-order M\o ller--Plesset denominator, written in occupations only: the products $n n\bar n\bar n$ are the Pauli blocking factors of a pair excitation. At half filling $1/w=16$.
+
+\emph{Approximations made.} (i) Second order in $\lambda_2$. (ii) The Gaussian reference is grand-canonical while the test system has a fixed particle number.
+
+\emph{Unproven.} Concavity of~\eqref{eq:S} in general (it holds numerically at the stationary state: Hessian eigenvalues between $-778$ and $-30$); finiteness as occupations approach 0 or 1, where $w\to0$.
+
+\section{Results for the parameter-free closure (B2)}
+\subsection{Static properties}
+\begin{center}\small\begin{tabular}{lcc}\toprule
+ & exact thermal state & stationary state of the closure\\\midrule
+entropy & 3.285 & $\St=4.360$ \\
+energy relative to exact (Ha) & 0 & $+0.102$\\
+min.\ eig.\ $D$/$Q$/$G$ ($10^{-2}$) & 1.04 / 1.77 / 3.52 & 1.12 / 2.08 / 5.01\\
+natural occupations & .149 .447 .595 .809 & .178 .458 .584 .780\\\bottomrule
+\end{tabular}\end{center}
+The closure's stationary state (the maximiser of $\St-\beta E$) is positive with more margin than the exact one, but it is a different state: 0.10~Ha higher in energy, and $\nabla\St$ at the exact thermal state differs from $\beta H$ by 16\% (a mean-field entropy alone: 33\%). The exact thermal state is \emph{not} stationary under the closure (rate $1.6\times10^{-2}$). All runs below therefore start from the kicked stationary state of the closure, and are compared to exact dynamics from the kicked exact thermal state.
+
+\subsection{Propagation over 200 a.u.}
+\begin{center}\small\begin{tabular}{lccc}\toprule
+ & kick 0.3 & kick 0.05 & exact clearance\\\midrule
+energy drift (Ha) & $2.7\times10^{-15}$ & $2.7\times10^{-15}$ & \\
+$\St$ drift & $1.5\times10^{-8}$ & $2.3\times10^{-10}$ & \\
+inner-solve relative residual & $1.1\times10^{-9}$ & $2.2\times10^{-9}$ & \\
+distance from stationary state, start / maximum & 0.0649 / 0.0646 & 0.0110 / 0.0110 & \\
+smallest eigenvalue of $D$ over run & $-2.07\times10^{-3}$ & $9.45\times10^{-3}$ & $1.04\times10^{-2}$\\
+smallest eigenvalue of $Q$ over run & $9.20\times10^{-3}$ & $1.79\times10^{-2}$ & $1.77\times10^{-2}$\\
+smallest eigenvalue of $G$ over run & $4.28\times10^{-2}$ & $4.90\times10^{-2}$ & $3.52\times10^{-2}$\\\bottomrule
+\end{tabular}\end{center}
+The $\St$ drift grows linearly in time and is the fourth-order Runge--Kutta error at step 0.02. The numerically linearised generator at the stationary state has largest real part $1.0\times10^{-4}$, which is the noise level of the finite differences used to build it (the count of modes above $10^{-4}$ was 1, 2 and 4 in three identical builds); the propagated distance shows no growth over 200 a.u.
+
+\subsection{Dipole signal and spectrum}
+\begin{center}\small\begin{tabular}{lcccccc}\toprule
+kick 0.3: rms dipole error, window (a.u.) & 0--5 & 0--25 & 25--50 & 50--100 & 100--200 & cosine\\\midrule
+rank 2, existing closure F0+P & 0.009 & 0.066 & 0.276 & 0.167 & 0.197 & 0.48\\
+rank 3, $\lambda_4=0$ & 0.002 & 0.025 & 0.131 & 0.184 & 0.214 & 0.85\\
+exact max.\ entropy $k=2$ (exp.\ cost) & 0.003 & 0.052 & 0.227 & 0.232 & 0.182 & 0.65\\
+\textbf{this closure (B2)} & 0.022 & 0.087 & 0.176 & 0.150 & 0.129 & 0.45\\\bottomrule
+\end{tabular}\end{center}
+The exact signal has rms amplitude 0.143, so every rank-2 row has an error comparable to the signal after 25 a.u. The closure's small late-time error is partly because its own oscillation is half the size of the exact one (rms 0.074), not because it tracks it. ``Cosine'' is the normalised overlap of the amplitude spectra between 0.1 and 1.5~Ha (200 a.u.\ Hann window).
+
+\begin{center}\small\begin{tabular}{ll}\toprule
+ & largest spectral peaks, frequency in Ha (amplitude)\\\midrule
+exact, kick 0.05 & 0.820 (.031), 0.444 (.011), 0.542 (.008), 0.938 (.007), 0.903 (.006)\\
+closure, kick 0.05 & 0.742 (.019), 0.479 (.014), 0.589 (.004), 0.962 (.003), 0.659 (.003)\\
+exact, kick 0.3 & 0.820 (.165), 0.444 (.072), 0.542 (.042), 0.632 (.034), 0.899 (.034)\\
+closure, kick 0.3 & 0.255 (.034), 0.483 (.031), 0.707 (.028), 0.930 (.019), 0.593 (.013)\\\bottomrule
+\end{tabular}\end{center}
+Two defects are visible. First, the linear-response lines are displaced by 0.03--0.08~Ha. Second, the exact spectrum scales with the kick and keeps its line positions (the exact equation is linear in the state), while the closure's spectrum at kick 0.3 is a different set of lines, roughly evenly spaced by 0.22~Ha. The closure is strongly nonlinear at an amplitude where it should not be. Peaks are listed by amplitude, not matched mode by mode. Figure~\ref{fig:dip} shows the signals.
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{dipole.png}
+\caption{Dipole after the kick. Black: exact dynamics from the kicked exact thermal state. Red: closure B2 from its own kicked stationary state. Left kick 0.3, right kick 0.05. Bottom: amplitude spectra.}\label{fig:dip}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{mins.png}
+\caption{Smallest eigenvalue of $D$, $Q$, $G$ over the first 40 a.u.\ at kick 0.3, sampled every 0.5 a.u. Red: closure B2. Black: exact. $D$ is negative only between $t=19$ and $20.5$ a.u.\ (4 of 81 samples, minimum $-2.07\times10^{-3}$ at $t=20$) and returns to $+1.5\times10^{-2}$ or more by $t=30$; the 200 a.u.\ run never went lower.}\label{fig:mins}\end{figure}
+
+\section{Positivity over a nonlinear propagation: order analysis}
+The closure does not constrain $D$, $Q$, $G$ directly. What it guarantees is confinement to a level set of the convex function $F=E-T\St$. The argument, with the numbers for this system:
+\begin{enumerate}
+\item \emph{Size of the excursion.} A kick of strength $\kappa$ displaces the densities by $|\delta v(0)|\approx0.22\,\kappa$ (measured: 0.0649 at 0.3, 0.0110 at 0.05). First order in $\kappa$.
+\item \emph{Confinement.} Near the stationary state $F-F_{\min}=\tfrac T2\,\delta v\cdot(-\partial^2\St)\,\delta v$, conserved. With Hessian eigenvalues between $h_{\min}=30$ and $h_{\max}=778$, the guaranteed bound is $|\delta v(t)|\le\sqrt{h_{\max}/h_{\min}}\,|\delta v(0)|\approx5.1\,|\delta v(0)|$ for all time. Corrections are third order in $\delta v$ (cubic terms of $\St$). In both runs the observed maximum equalled the initial value, so the bound is far from saturated.
+\item \emph{Margin.} The eigenvalues of $D$, $Q$, $G$ are linear functions of $v$, so the smallest eigenvalue obeys $\epsilon_{\min}(t)\ge c-s\,|\delta v(t)|$ with $c$ the margin at the stationary state ($1.12\times10^{-2}$ for $D$) and $s$ a sensitivity. The two runs give $s\approx0.16$ and $0.20$ (drops of $1.75\times10^{-3}$ and $1.33\times10^{-2}$).
+\item \emph{Result.} Positivity is guaranteed for $\kappa\lesssim c/(0.22\times5.1\times0.2)\approx0.05$ and observed to hold up to about $\kappa\approx0.25$ (extrapolated from the two runs, not measured). Beyond that the violation is first order in the excess, $\approx-0.044\,(\kappa-0.25)$, and bounded for all time. It does not grow, because the level set is closed.
+\end{enumerate}
+So the positivity error is controlled by geometry (does the level set fit inside the positive cone?), not by time. The margin $c$ grows with temperature, so mixed states are the favourable case; for a pure ground state $c=0$ and this argument gives nothing. The estimate uses only two kick strengths and an empirical $s$.
+
+\section{Cost}
+\begin{center}\small\begin{tabular}{lll}\toprule
+step & tensor form (estimated) & in the harness used here\\\midrule
+natural orbitals & $M^3$ & same\\
+$\St$ and its gradient $\kappa$ & $M^5$ & automatic differentiation, 0.015 s\\
+residual $r$ of Eq.~\eqref{eq:inner} & $M^6$ & $70\times70$ matrices\\
+inner solve for $\lambda_3$ & $M^7$ per iteration, memory $M^6$ & dense $784\times2352$, direct\\
+equation of motion & $M^7$ & $70\times70$ matrices\\\bottomrule
+\end{tabular}\end{center}
+The harness took 82~s per atomic unit of time with two runs sharing one GPU. A direct tensor solve would be $M^{12}$; an iterative one costs $M^7$ times an iteration count that has not been measured. The $M^7$ figure is that of a triples method, which is what a parametrised $\lambda_3$ is. No tensor implementation exists yet, so the polynomial cost is an estimate.
+
+\section{The hierarchy}
+Rung $k$ propagates $\gamma_1\dots\gamma_k$ and slaves $\lambda_{k+1}$ through Eq.~\eqref{eq:inner} at one rank higher; the inner solve scales as $M^{2k+3}$.
+\begin{itemize}
+\item \emph{Rung 1} (variables $\gamma_1$ and the energy; $H$ included in the constrained set so that $K=\kappa_1+\beta'H$). The slaved cumulant is, to first order, $\lambda_{kl,mn}\approx-\beta'\,w_{klmn}\,\bar V_{kl,mn}$ with the same kernel $w$; cost $M^5$. Only the exact-cost version has been run (linear-response lines at 0.782, 0.514, 0.803~Ha; generator anti-Hermitian to $10^{-16}$). The explicit formula is argued, not derived in full or tested.
+\item \emph{Rung 2} is the closure of this report.
+\end{itemize}
+The stability criterion has been tested at ranks 2 and 3. The entropy model~\eqref{eq:S} exists only at rank 2; its rank-3 extension has not been written down, so the closure itself is not yet shown at two adjacent ranks.
+
+\section{Screens}
+\begin{description}
+\item[Lipschitz: not passed as it stands.] Two places need work. The kernel $1/w$ diverges as an occupation approaches 0 or 1. The minimum-norm solve inverts $M_KM_K^{T}$, a state-dependent operator of rank 713, regularised by a shift of $10^{-10}$ relative to its trace; a fixed shift, and a check that the rank does not change along the trajectory, are required.
+\item[Extensivity: half checked.] $\St$ is additive over non-interacting fragments (it is a sum over natural orbitals and connected cumulants). Whether the minimum-norm $\lambda_3$ is block-additive has not been checked.
+\item[Perturbative limit.] $\Kt$ has a two-body part, so the reconstruction carries pair correlations, but only through $\lambda_2$ of the current state; $V$ does not enter the reconstruction explicitly.
+\end{description}
+
+\section{Open issues, in order of importance}
+\begin{enumerate}
+\item \textbf{Accuracy of the entropy.} The line positions and the spurious nonlinearity both trace to $\St$. Candidates: a canonical rather than grand-canonical reference (a possible source of the 0.10~Ha energy offset and of $\St$ exceeding the exact entropy by 0.84 at the exact thermal state; not verified); a third-order term; putting $H$ in the constrained set as at rung 1.
+\item \textbf{The minimum-norm choice.} Eq.~\eqref{eq:inner} leaves 1639 free directions in $\lambda_3$. Minimum norm is a convention; it may be responsible for part of the error and is the natural place for a perturbative guess (an explicit leading-order $\lambda_3$ plus a fixed number of correction steps, which would also fix the cost at $M^7$ or $M^6$).
+\item \textbf{Start from the physical thermal state.} The closure's stationary state is not the exact one. A fair test of the stated success measure needs a run from the kicked exact thermal state.
+\item \textbf{Tensor implementation, extensivity and Lipschitz checks}, as above.
+\item \textbf{Mode-by-mode pole matching} against exact transition operators instead of lists sorted by amplitude.
+\end{enumerate}
+
+\section*{Files}
+{\small\raggedright Closure B2 and propagation: \texttt{tools/casimir\_closure\_pt2.py}. Figures and peak lists: \texttt{tools/casimir\_report.py}. Models B0, B1: \texttt{tools/casimir\_closure.py}, \texttt{tools/casimir\_closure\_inv.py}. Reference closure and criterion test: \texttt{tools/me\_propagate.py}, \texttt{tools/me\_casimir\_test.py}, \texttt{tools/me\_rung1.py}. Logs: \texttt{results/casimir\_closure\_*.log}.\par}
+\end{document}

@@ -1,0 +1,10 @@
+dim V_2 = 784, V_3 = 3136, invisible rank-3 content = 2352; |Im B^T B| 1.3e-15, |B^T C| 6.4e-16
+variant exactG: eig(G0) range 1.297e+01 .. 1.790e+03 (exact inverse Kubo-Mori Gram: 1.297e+01 .. 1.790e+03)
+H in V_2 to 2.8e-15; mu in V_2 to 4.1e-14
+wedge convention: sign +1, transpose 0; |lambda_2| of a rotated determinant = 6.7e-15
+fit at exact Gibbs: a = 15.3933; |grad S~ - beta H| / |beta H| (trace-free) = 0.130  (mean-field entropy alone: 0.332)
+Traceback (most recent call last):
+  File "/home/john/qm/tools/casimir_closure_inv.py", line 54, in <module>
+    step = -torch.linalg.solve(Hp, gr); ve = ve + proj(step)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch._C._LinAlgError: torch.linalg.solve: The solver failed because the input matrix is singular.

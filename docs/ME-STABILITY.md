@@ -108,3 +108,30 @@ series; the stable rows are essentially a matrix theorem and confirm algebra and
 
 Design target for the MKNO derivation: derive an approximate connected `log Z` (response is a Hessian by construction),
 check its convexity, and check `Π κ = 0`; do not expand `λ_3` directly.
+
+## 6. Casimir-projected closure with a parameter-free entropy (2026-11-30 / 12-01)
+
+Full account with derivations, cost and positivity analysis: `docs/report-casimir/report.pdf` (source `report.tex`).
+Short record:
+
+- Rank-3 rows of the section-5 test are complete (`results/me_casimir_test_H4.log`): (2a) changed-but-concave Hessian,
+  0 growing modes at ε = 1e-3, 1e-2 (743 and 1383 at ε = 0.1, 1, where the Hessian is no longer definite); (2b) changed
+  Gibbs moment, admissible dimension 27, 0 growing modes.
+- Closure: variables `v` = rank-≤2 expectation values (784); model entropy `S~(v)`, `K~ = Σ κ_I B_I`, `κ = ∇S~`;
+  rank-3 content `y` (2352 coordinates) = minimum-norm solution of `M_K y = −r` ("densities stationary under `K~`");
+  EOM is the exact rank-2 equation with that rank-3 content. `E` and `S~` conserved exactly.
+- Solvability forces `S~` to be invariant under one-body unitaries (rank `M_K` = 713 of 784; 64 of the 71 null
+  directions are one-body). A non-invariant quadratic entropy fails (`results/casimir_closure_noninvariant_H4.log`).
+- Parameter-free entropy: `S~ = S_1(γ_1) − ½ Σ_{k<l,m<n} |λ'_{kl,mn}|²/w`, natural-orbital basis,
+  `w = (B−A)/(ln B − ln A)`, `A = n_k n_l n̄_m n̄_n`, `B = n̄_k n̄_l n_m n_n` (Kubo–Mori variance of the pair operator in
+  the Gaussian state). The fitted-`a` variant (`tools/casimir_closure_inv.py`) was a mechanism test only.
+- 200 a.u. from the kicked model thermal state, kT = 0.5 (`results/casimir_closure_pt2_k{0.3,0.05}_H4.log`):
+  energy drift 2.7e-15; `S~` drift 1.5e-8 / 2.3e-10; displacement never exceeds its initial value (0.0649 / 0.0110);
+  min eig D/Q/G −2.07e-3 / 9.2e-3 / 4.28e-2 (kick 0.3) and 9.45e-3 / 1.79e-2 / 4.90e-2 (kick 0.05), exact clearance
+  1.04e-2 / 1.77e-2 / 3.52e-2.
+- Accuracy is poor: spectrum cosine 0.45 (kick 0.3) and 0.33 (kick 0.05); linear-regime main line 0.742 vs 0.820 Ha;
+  at kick 0.3 the closure's spectrum is a different, evenly spaced set of lines (0.255, 0.483, 0.707, 0.930), i.e. a
+  spurious amplitude dependence. Model stationary state is 0.102 Ha above exact Gibbs and the exact Gibbs state is not
+  a fixed point.
+- Not done: tensor implementation (cost M^7 per inner iteration is an estimate), fixed-shift Lipschitz form of the
+  inner solve, extensivity of the minimum-norm solve, rank-3 entropy model, mode-by-mode pole matching.

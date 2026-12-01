@@ -30,3 +30,13 @@
       seed 1 eps 1e-02: |dJ|/|J| 2.8e-03  max growth rate 5.297e-04 /a.u.  growing modes 1570 of 3136
       seed 1 eps 1e-01: |dJ|/|J| 2.8e-02  max growth rate 5.393e-03 /a.u.  growing modes 1550 of 3136
   (2a) J = Pi0 (g^-1 + eps |g^-1|_2 Sym): another concave entropy
+      eps 1e-03: min eig G~ / min eig g^-1 = +0.986  max growth rate 8.409e-15  growing modes 0
+      eps 1e-02: min eig G~ / min eig g^-1 = +0.370  max growth rate 2.322e-14  growing modes 0
+      eps 1e-01: min eig G~ / min eig g^-1 = -29.559  max growth rate 2.828e+00  growing modes 743
+      eps 1e+00: min eig G~ / min eig g^-1 = -419.564  max growth rate 2.986e+01  growing modes 1383
+  (2b) Pi0 from rho0 + tau, tau invisible to rank k, Gibbs kept a fixed point
+      dimension of admissible tau space: 27
+      tau checks: |P_V tau| 2.5e-15, static rate |A tau| 4.7e-15
+      eps 1e-02: |Pi~ - Pi0|/|Pi0| 1.1e-03  min eig(rho0 + tau) +1.05e-04  max growth rate 1.034e-14  growing modes 0
+      eps 1e-01: |Pi~ - Pi0|/|Pi0| 1.1e-02  min eig(rho0 + tau) +2.78e-05  max growth rate 2.804e-14  growing modes 0
+      eps 1e+00: |Pi~ - Pi0|/|Pi0| 1.1e-01  min eig(rho0 + tau) -2.79e-03  max growth rate 3.572e-14  growing modes 0

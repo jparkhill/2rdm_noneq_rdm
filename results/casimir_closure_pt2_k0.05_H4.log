@@ -1,0 +1,23 @@
+dim V_2 = 784, V_3 = 3136, invisible rank-3 content = 2352; |Im B^T B| 6.1e-16, |B^T C| 3.7e-16
+variant exactG: eig(G0) range 1.297e+01 .. 1.790e+03 (exact inverse Kubo-Mori Gram: 1.297e+01 .. 1.790e+03)
+H in V_2 to 3.0e-15; mu in V_2 to 3.7e-14
+rotation invariance at exact Gibbs: S_1 0.000e+00, correlation term 2.998e-15 (value 0.41463, S_1 4.54378)
+natural occupations at exact Gibbs: [0.1491 0.1491 0.447  0.447  0.5953 0.5953 0.8086 0.8086]
+gradient check at exact Gibbs: |autograd - finite difference| / |grad| = 1.9e-07
+gradient check at kicked Gibbs: |autograd - finite difference| / |grad| = 1.9e-07
+at exact Gibbs: |grad S~ - beta H| / |beta H| (trace-free) = 0.156  (mean-field entropy alone: 0.332); exact entropy 3.28451, S~ 4.12915, S_1 4.54378
+model thermal state: Newton 5 steps, |grad| 2.1e-11; |v_eq - v_Gibbs| = 0.0312 (|v_Gibbs - maximally mixed| = 0.1969); Hessian of S~: max eig -2.961e+01 (concave if < 0), min -7.781e+02
+model thermal state: min eig D/Q/G 1.12e-02 2.08e-02 5.01e-02 (exact Gibbs 1.04e-02 1.77e-02 3.52e-02); E_eq - E_Gibbs = 0.1020 Ha; occupations [0.1783 0.1783 0.4582 0.4582 0.5839 0.5839 0.7796 0.7796]
+  exact Gibbs: static rate |dv/dt| = 1.55e-02; Casimir residual 8.0e-12 of |r| 2.7e-02
+  model thermal state: static rate |dv/dt| = 6.39e-12; Casimir residual 1.3e-11 of |r| 1.4e-02
+linearised generator at the model thermal state: max Re eig 1.09e-04, growing modes (Re > 1e-4) 2 of 784
+start: kick 0.05 on model; |v(0) - v_eq| = 0.0110; E0 = -4.572574, S~0 = 4.360084; reference: exact dynamics from the kicked exact Gibbs state, min eig D/Q/G over run 1.04e-02 1.77e-02 3.52e-02
+  t =    25: max|E-E0| 1.8e-15  max|S~-S~0| 3.4e-12  min eig D/Q/G 1.06e-02 1.90e-02 5.01e-02  Casimir rel. residual 2.2e-09  max|y| 0.031  max|v-v_eq| 0.0110  (2058s)
+  t =    50: max|E-E0| 1.8e-15  max|S~-S~0| 1.5e-11  min eig D/Q/G 1.06e-02 1.90e-02 5.01e-02  Casimir rel. residual 2.2e-09  max|y| 0.032  max|v-v_eq| 0.0110  (4119s)
+  t =    75: max|E-E0| 1.8e-15  max|S~-S~0| 4.8e-11  min eig D/Q/G 1.06e-02 1.90e-02 5.01e-02  Casimir rel. residual 2.2e-09  max|y| 0.032  max|v-v_eq| 0.0110  (6180s)
+  t =   100: max|E-E0| 1.8e-15  max|S~-S~0| 8.2e-11  min eig D/Q/G 1.06e-02 1.90e-02 5.00e-02  Casimir rel. residual 2.2e-09  max|y| 0.032  max|v-v_eq| 0.0110  (8239s)
+  t =   125: max|E-E0| 1.8e-15  max|S~-S~0| 1.1e-10  min eig D/Q/G 1.01e-02 1.90e-02 5.00e-02  Casimir rel. residual 2.2e-09  max|y| 0.032  max|v-v_eq| 0.0110  (10307s)
+  t =   150: max|E-E0| 1.8e-15  max|S~-S~0| 1.4e-10  min eig D/Q/G 9.52e-03 1.89e-02 4.93e-02  Casimir rel. residual 2.2e-09  max|y| 0.032  max|v-v_eq| 0.0110  (12369s)
+  t =   175: max|E-E0| 1.8e-15  max|S~-S~0| 1.9e-10  min eig D/Q/G 9.45e-03 1.81e-02 4.90e-02  Casimir rel. residual 2.2e-09  max|y| 0.032  max|v-v_eq| 0.0110  (14430s)
+  t =   200: max|E-E0| 2.7e-15  max|S~-S~0| 2.3e-10  min eig D/Q/G 9.45e-03 1.79e-02 4.90e-02  Casimir rel. residual 2.2e-09  max|y| 0.032  max|v-v_eq| 0.0110  (16489s)
+dipole rms error 0-5 0.00474 | 0-25 0.02620 | 25-50 0.04652 | 50-100 0.03006 | 100-200 0.02708 ; exact signal rms 0.0257; spectrum cosine (full window) 0.326

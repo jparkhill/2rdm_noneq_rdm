@@ -1,0 +1,7 @@
+dim V_2 = 784, V_3 = 3136, invisible rank-3 content = 2352; |Im B^T B| 2.3e-16, |B^T C| 7.1e-16
+variant exactG: eig(G0) range 1.297e+01 .. 1.790e+03 (exact inverse Kubo-Mori Gram: 1.297e+01 .. 1.790e+03)
+H in V_2 to 3.4e-15; mu in V_2 to 2.5e-14
+Gibbs: static rate |dv/dt| = 3.05e-12 (fixed point), Casimir residual 6.1e-12 of |r| 3.0e-02, |y| 5.261e-02 vs exact invisible rank-3 content 7.318e-02
+linearised generator at Gibbs: max Re eig 9.33e-07, growing modes (Re > 1e-6) 0 of 784
+kick: q0 = (v-v0)^T G0 (v-v0) = 2.8230e-01; |v - v0| = 7.4841e-02; exact min eig D/Q/G over run 1.04e-02 1.77e-02 3.52e-02
+  t =    50: max|E-E0| 3.6e-15  max|q-q0|/q0 7.3e-01  min eig D/Q/G -9.80e-03 4.69e-05 7.64e-03  Casimir rel. residual 3.6e-01  max|y| 0.091  |v-v0| 0.0681  (1884s)

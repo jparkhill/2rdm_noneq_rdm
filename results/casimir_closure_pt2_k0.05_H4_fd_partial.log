@@ -1,0 +1,14 @@
+dim V_2 = 784, V_3 = 3136, invisible rank-3 content = 2352; |Im B^T B| 5.2e-16, |B^T C| 3.8e-16
+variant exactG: eig(G0) range 1.297e+01 .. 1.790e+03 (exact inverse Kubo-Mori Gram: 1.297e+01 .. 1.790e+03)
+H in V_2 to 2.7e-15; mu in V_2 to 2.1e-14
+rotation invariance at exact Gibbs: S_1 8.882e-16, correlation term 2.442e-15 (value 0.41463, S_1 4.54378)
+natural occupations at exact Gibbs: [0.1491 0.1491 0.447  0.447  0.5953 0.5953 0.8086 0.8086]
+at exact Gibbs: |grad S~ - beta H| / |beta H| (trace-free) = 0.156  (mean-field entropy alone: 0.332); exact entropy 3.28451, S~ 4.12915, S_1 4.54378
+model thermal state: Newton 5 steps, |grad| 2.1e-09; |v_eq - v_Gibbs| = 0.0312 (|v_Gibbs - maximally mixed| = 0.1969); Hessian of S~: max eig -2.972e+01 (concave if < 0), min -7.781e+02
+model thermal state: min eig D/Q/G 1.12e-02 2.08e-02 5.01e-02 (exact Gibbs 1.04e-02 1.77e-02 3.52e-02); E_eq - E_Gibbs = 0.1020 Ha; occupations [0.1783 0.1783 0.4582 0.4582 0.5839 0.5839 0.7796 0.7796]
+  exact Gibbs: static rate |dv/dt| = 1.55e-02; Casimir residual 6.4e-10 of |r| 2.7e-02
+  model thermal state: static rate |dv/dt| = 1.80e-10; Casimir residual 3.5e-10 of |r| 1.4e-02
+linearised generator at the model thermal state: max Re eig 1.08e-04, growing modes (Re > 1e-4) 1 of 784
+start: kick 0.05 on model; |v(0) - v_eq| = 0.0110; E0 = -4.572574, S~0 = 4.360084; reference: exact dynamics from the kicked exact Gibbs state, min eig D/Q/G over run 1.04e-02 1.77e-02 3.52e-02
+  t =    25: max|E-E0| 1.8e-15  max|S~-S~0| 1.4e-10  min eig D/Q/G 1.06e-02 1.90e-02 5.01e-02  Casimir rel. residual 2.9e-08  max|y| 0.031  max|v-v_eq| 0.0110  (3067s)
+  t =    50: max|E-E0| 3.6e-15  max|S~-S~0| 2.7e-10  min eig D/Q/G 1.06e-02 1.90e-02 5.01e-02  Casimir rel. residual 2.9e-08  max|y| 0.032  max|v-v_eq| 0.0110  (6136s)
