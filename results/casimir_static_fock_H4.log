@@ -1,0 +1,45 @@
+check: N = 4 block of the Fock Hamiltonian vs sector FCI energies: 9.8e-15
+g = 0.00  mu = -1.65761   (optimiser |grad|: HF 2e-15, B2 1e-14)
+   exact: Omega -3.242854  E -7.528333  N 4.00000  S 4.68995  |lambda_2| 0.0000  occ [0.1803 0.4448 0.5785 0.7964]  min eig D 0.0325 ; S~_B2(exact state) 4.68995
+   HF   : dOmega +0.000000  dE +0.000000  dN -0.00000  dS +0.00000  occ [0.1803 0.4448 0.5785 0.7964]
+   B2   : dOmega +0.000000  dE +0.000000  dN -0.00000  dS +0.00000  |lambda_2| 0.0000  |dgamma_1| 0.00000  |dlambda_2| 0.00000  occ [0.1803 0.4448 0.5785 0.7964]  min eig D 0.0325
+   PT2 (bare h, same mu): dOmega +0.000000
+g = 0.05  mu = -1.56998   (optimiser |grad|: HF 6e-08, B2 1e-07)
+   exact: Omega -3.422909  E -7.365484  N 4.00000  S 4.67465  |lambda_2| 0.0113  occ [0.1774 0.4449 0.5797 0.798 ]  min eig D 0.0303 ; S~_B2(exact state) 4.67470
+   HF   : dOmega +0.000773  dE +0.000900  dN +0.00003  dS +0.00035  occ [0.1772 0.4448 0.5797 0.7982]
+   B2   : dOmega -0.000025  dE -0.000041  dN -0.00000  dS -0.00004  |lambda_2| 0.0118  |dgamma_1| 0.00002  |dlambda_2| 0.00060  occ [0.1774 0.4449 0.5797 0.798 ]  min eig D 0.0302
+   PT2 (bare h, same mu): dOmega -0.000899
+g = 0.10  mu = -1.48237   (optimiser |grad|: HF 5e-08, B2 2e-07)
+   exact: Omega -3.604410  E -7.204618  N 4.00000  S 4.65854  |lambda_2| 0.0215  occ [0.1749 0.445  0.5808 0.7993]  min eig D 0.0284 ; S~_B2(exact state) 4.65886
+   HF   : dOmega +0.002977  dE +0.003388  dN +0.00012  dS +0.00118  occ [0.1742 0.4449 0.581  0.8   ]
+   B2   : dOmega -0.000192  dE -0.000307  dN -0.00001  dS -0.00027  |lambda_2| 0.0235  |dgamma_1| 0.00016  |dlambda_2| 0.00228  occ [0.175  0.4451 0.5807 0.7992]  min eig D 0.0281
+   PT2 (bare h, same mu): dOmega -0.007488
+g = 0.20  mu = -1.30725   (optimiser |grad|: HF 9e-09, B2 2e-07)
+   exact: Omega -3.971196  E -6.887757  N 4.00000  S 4.62484  |lambda_2| 0.0395  occ [0.1706 0.4455 0.5827 0.8012]  min eig D 0.0252 ; S~_B2(exact state) 4.62685
+   HF   : dOmega +0.011090  dE +0.012136  dN +0.00046  dS +0.00329  occ [0.168  0.4448 0.5837 0.8037]
+   B2   : dOmega -0.001417  dE -0.002217  dN -0.00010  dS -0.00185  |lambda_2| 0.0467  |dgamma_1| 0.00117  |dlambda_2| 0.00833  occ [0.1712 0.4457 0.5825 0.8006]  min eig D 0.0243
+   PT2 (bare h, same mu): dOmega -0.058913
+g = 0.40  mu = -0.95729   (optimiser |grad|: HF 2e-08, B2 7e-08)
+   exact: Omega -4.717112  E -6.268531  N 4.00000  S 4.55549  |lambda_2| 0.0687  occ [0.1646 0.4469 0.5857 0.8027]  min eig D 0.0210 ; S~_B2(exact state) 4.56590
+   HF   : dOmega +0.039091  dE +0.040262  dN +0.00170  dS +0.00559  occ [0.1557 0.4443 0.5894 0.8115]
+   B2   : dOmega -0.009966  dE -0.015417  dN -0.00066  dS -0.01216  |lambda_2| 0.0933  |dgamma_1| 0.00802  |dlambda_2| 0.02872  occ [0.1685 0.4479 0.5843 0.799 ]  min eig D 0.0184
+   PT2 (bare h, same mu): dOmega -0.352924
+g = 0.70  mu = -0.43285   (optimiser |grad|: HF 2e-08, B2 1e-07)
+   exact: Omega -5.859380  E -5.364160  N 4.00000  S 4.45320  |lambda_2| 0.1033  occ [0.1598 0.4496 0.589  0.8017]  min eig D 0.0171 ; S~_B2(exact state) 4.48544
+   HF   : dOmega +0.102068  dE +0.099182  dN +0.00475  dS -0.00166  occ [0.1373 0.4425 0.5988 0.8237]
+   B2   : dOmega -0.046670  dE -0.076311  dN -0.00268  dS -0.06160  |lambda_2| 0.1679  |dgamma_1| 0.03543  |dlambda_2| 0.07620  occ [0.1769 0.4539 0.5826 0.7853]  min eig D 0.0116
+   PT2 (bare h, same mu): dOmega -0.364586
+g = 1.00  mu = 0.09136   (optimiser |grad|: HF 7e-08, B2 3e-07)
+   exact: Omega -7.023143  E -4.480052  N 4.00000  S 4.35529  |lambda_2| 0.1328  occ [0.1583 0.4526 0.5909 0.7982]  min eig D 0.0148 ; S~_B2(exact state) 4.41490
+   HF   : dOmega +0.182272  dE +0.171789  dN +0.00896  dS -0.02260  occ [0.1196 0.4391 0.6093 0.8365]
+   B2   : dOmega -0.125799  dE -0.228585  dN -0.00563  dS -0.20454  |lambda_2| 0.2555  |dgamma_1| 0.08694  |dlambda_2| 0.14465  occ [0.201  0.4624 0.5758 0.758 ]  min eig D 0.0049
+   PT2 (bare h, same mu): dOmega +1.711431
+
+log-log slopes versus g (all g > 0 / the three smallest g):
+   HF dOmega        1.83 / 1.92
+   B2 dOmega        2.84 / 2.91
+   B2 dE            2.86 / 2.88
+   B2 dN            2.73 / 2.92
+   B2 |dgamma_1|    2.78 / 2.90
+   B2 |dlambda_2|   1.82 / 1.90
+   PT2 dOmega       2.39 / 3.02
