@@ -1,0 +1,51 @@
+check cone formulas against direct evaluation (D, Q, G min eig): formula [0.01494566 0.02529317 0.03461571] direct [0.01494566 0.02529317 0.03461571]
+g = 1.00  beta = 2  mu = 0.09136  (|grad| HF 3e-09, rung 1 3e-09)
+   exact : Omega -7.023143  E -4.480052  |lambda_2| 0.1328  occ [0.1583 0.4526 0.5909 0.7982]  min eig D/Q/G [0.01477 0.0256  0.03462]
+   HF    : dOmega +0.182272  dE +0.171789  dN +0.00896  occ [0.1196 0.4391 0.6093 0.8365]
+   rung 1: dOmega -0.125799  dE -0.228585  dN -0.00563  |lambda_2| 0.2555  |dgamma_1| 0.08694  |dlambda_2| 0.14465  occ [0.201  0.4624 0.5758 0.758 ]  min eig D/Q/G [0.00495 0.0154  0.07255]
+   correlation energy E - E_HF: rung 1 -0.400374 | exact (same beta) -0.171789 | zero-T MP2 on this HF -0.044670 | zero-T exact (N=4 ground - this HF) -1.011028 ; HF gap 0.3445
+g = 1.00  beta = 5  mu = 0.05792  (|grad| HF 7e-10, rung 1 7e-09)
+   exact : Omega -5.799811  E -5.048690  |lambda_2| 0.1919  occ [0.0239 0.3401 0.6821 0.9539]  min eig D/Q/G [0.00018 0.00065 0.00103]
+   HF    : dOmega +0.141181  dE +0.078591  dN +0.01332  occ [0.0042 0.223  0.7932 0.9862]
+   rung 1: dOmega -0.287998  dE -0.705087  dN -0.04243  |lambda_2| 0.6254  |dgamma_1| 0.42140  |dlambda_2| 0.51944  occ [0.1879 0.4553 0.5715 0.7641]  min eig D/Q/G [-0.06751 -0.07227  0.0826 ]
+   correlation energy E - E_HF: rung 1 -0.783678 | exact (same beta) -0.078591 | zero-T MP2 on this HF -0.037067 | zero-T exact (N=4 ground - this HF) -0.349191 ; HF gap 0.5185
+g = 1.00  beta = 10  mu = 0.04852  (|grad| HF 2e-09, rung 1 3e-08)
+   exact : Omega -5.558963  E -5.230872  |lambda_2| 0.2573  occ [0.0109 0.1925 0.8099 0.9867]  min eig D/Q/G [3.0e-05 4.0e-05 1.1e-04]
+   HF    : dOmega +0.086754  dE +0.012035  dN +0.00175  occ [0.     0.0341 0.9669 0.9998]
+   rung 1: dOmega -1.009452  dE -2.879746  dN -0.04705  |lambda_2| 1.6022  |dgamma_1| 0.86968  |dlambda_2| 1.52542  occ [0.3276 0.4759 0.5339 0.639 ]  min eig D/Q/G [-0.331   -0.3183  -0.10916]
+   correlation energy E - E_HF: rung 1 -2.891781 | exact (same beta) -0.012035 | zero-T MP2 on this HF -0.033791 | zero-T exact (N=4 ground - this HF) -0.100454 ; HF gap 0.6719
+g = 1.00  beta = 20  mu = 0.04820  (|grad| HF 3e-09, rung 1 9e-08)
+   exact : Omega -5.515415  E -5.306530  |lambda_2| 0.2971  occ [0.0105 0.0645 0.9369 0.9881]  min eig D/Q/G [1.e-05 2.e-05 8.e-05]
+   HF    : dOmega +0.057079  dE +0.042453  dN +0.00012  occ [0.000e+00 9.000e-04 9.991e-01 1.000e+00]
+   rung 1: dOmega -3.173616  dE -7.828628  dN -0.03197  |lambda_2| 3.4621  |dgamma_1| 1.18111  |dlambda_2| 3.41315  occ [0.4143 0.4875 0.5153 0.5669]  min eig D/Q/G [-0.93324 -0.91489 -2.13095]
+   correlation energy E - E_HF: rung 1 -7.871082 | exact (same beta) -0.042453 | zero-T MP2 on this HF -0.033316 | zero-T exact (N=4 ground - this HF) -0.055214 ; HF gap 0.6995
+g = 1.00  beta = 40  mu = 0.04822  (|grad| HF 3e-08, rung 1 2e-07)
+   exact : Omega -5.512197  E -5.319010  |lambda_2| 0.3072  occ [0.0104 0.0358 0.9657 0.9881]  min eig D/Q/G [0.e+00 0.e+00 3.e-05]
+   HF    : dOmega +0.053963  dE +0.053648  dN +0.00000  occ [-0.  0.  1.  1.]
+   rung 1: dOmega -8.012988  dE -17.884994  dN -0.01889  |lambda_2| 7.0535  |dgamma_1| 1.28642  |dlambda_2| 7.00861  occ [0.4575 0.4935 0.5071 0.5324]  min eig D/Q/G [-2.13765 -2.12612 -6.58267]
+   correlation energy E - E_HF: rung 1 -17.938641 | exact (same beta) -0.053648 | zero-T MP2 on this HF -0.033303 | zero-T exact (N=4 ground - this HF) -0.053928 ; HF gap 0.7003
+g = 0.30  beta = 2  mu = -1.13223  (|grad| HF 2e-08, rung 1 3e-09)
+   exact : Omega -4.342313  E -6.576090  |lambda_2| 0.0550  occ [0.1673 0.4462 0.5843 0.8022]  min eig D/Q/G [0.02285 0.03252 0.03649]
+   HF    : dOmega +0.023368  dE +0.024743  dN +0.00099  occ [0.1618 0.4446 0.5865 0.8075]
+   rung 1: dOmega -0.004466  dE -0.006907  dN -0.00030  |lambda_2| 0.0699  |dgamma_1| 0.00365  |dlambda_2| 0.01730  occ [0.169  0.4466 0.5837 0.8005]  min eig D/Q/G [0.02114 0.03053 0.03923]
+   correlation energy E - E_HF: rung 1 -0.031650 | exact (same beta) -0.024743 | zero-T MP2 on this HF -0.004823 | zero-T exact (N=4 ground - this HF) -0.847110 ; HF gap 0.2859
+g = 0.30  beta = 5  mu = -1.15591  (|grad| HF 4e-09, rung 1 3e-09)
+   exact : Omega -3.079315  E -7.124539  |lambda_2| 0.0755  occ [0.0163 0.3333 0.6829 0.9675]  min eig D/Q/G [0.00015 0.0006  0.00068]
+   HF    : dOmega +0.019957  dE +0.010262  dN +0.00377  occ [0.0128 0.3192 0.6968 0.973 ]
+   rung 1: dOmega -0.004920  dE -0.002302  dN -0.00203  |lambda_2| 0.1013  |dgamma_1| 0.01291  |dlambda_2| 0.03148  occ [0.0179 0.3394 0.677  0.9646]  min eig D/Q/G [-0.00045 -0.00037  0.00085]
+   correlation energy E - E_HF: rung 1 -0.012564 | exact (same beta) -0.010262 | zero-T MP2 on this HF -0.004556 | zero-T exact (N=4 ground - this HF) -0.284181 ; HF gap 0.3179
+g = 0.30  beta = 10  mu = -1.16234  (|grad| HF 2e-08, rung 1 6e-09)
+   exact : Omega -2.814136  E -7.285297  |lambda_2| 0.0828  occ [0.0012 0.1768 0.8242 0.9978]  min eig D/Q/G [0. 0. 0.]
+   HF    : dOmega +0.014123  dE -0.000437  dN +0.00064  occ [2.000e-04 1.416e-01 8.593e-01 9.992e-01]
+   rung 1: dOmega -0.004086  dE +0.001583  dN -0.00083  |lambda_2| 0.1130  |dgamma_1| 0.04981  |dlambda_2| 0.04832  occ [0.001  0.2018 0.7994 0.9974]  min eig D/Q/G [-0.00448 -0.00554 -0.00108]
+   correlation energy E - E_HF: rung 1 0.002021 | exact (same beta) 0.000437 | zero-T MP2 on this HF -0.004344 | zero-T exact (N=4 ground - this HF) -0.112723 ; HF gap 0.3612
+g = 0.30  beta = 20  mu = -1.16249  (|grad| HF 6e-09, rung 1 5e-10)
+   exact : Omega -2.753243  E -7.378984  |lambda_2| 0.0899  occ [0.001  0.0324 0.9677 0.9989]  min eig D/Q/G [0. 0. 0.]
+   HF    : dOmega +0.006014  dE +0.000923  dN +0.00004  occ [0.     0.0195 0.9806 1.    ]
+   rung 1: dOmega -0.000817  dE -0.003411  dN -0.00035  |lambda_2| 0.1066  |dgamma_1| 0.00207  |dlambda_2| 0.03952  occ [3.000e-04 3.240e-02 9.676e-01 9.996e-01]  min eig D/Q/G [-0.00504 -0.00515 -0.00522]
+   correlation energy E - E_HF: rung 1 -0.004334 | exact (same beta) -0.000923 | zero-T MP2 on this HF -0.004220 | zero-T exact (N=4 ground - this HF) -0.020396 ; HF gap 0.3920
+g = 0.30  beta = 40  mu = -1.16249  (|grad| HF 2e-09, rung 1 3e-09)
+   exact : Omega -2.748555  E -7.398147  |lambda_2| 0.0953  occ [0.0011 0.0039 0.9962 0.9988]  min eig D/Q/G [0. 0. 0.]
+   HF    : dOmega +0.005089  dE +0.005061  dN -0.00000  occ [0.000e+00 4.000e-04 9.996e-01 1.000e+00]
+   rung 1: dOmega -0.004823  dE -0.013201  dN -0.00031  |lambda_2| 0.1819  |dgamma_1| 0.00395  |dlambda_2| 0.10545  occ [3.000e-04 3.900e-03 9.961e-01 9.996e-01]  min eig D/Q/G [-0.00867 -0.00868 -0.01584]
+   correlation energy E - E_HF: rung 1 -0.018262 | exact (same beta) -0.005061 | zero-T MP2 on this HF -0.004202 | zero-T exact (N=4 ground - this HF) -0.005371 ; HF gap 0.3968

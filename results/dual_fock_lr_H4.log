@@ -1,0 +1,56 @@
+dim V_2 = 849; H in V_2 to 6.0e-12
+beta 2, g 1: mu = 0.09136; <N> = 4.000000; E = -4.480052
+exact sticks (frequency Ha (amplitude per unit kick)):  0.820(0.310) 0.939(0.110) 0.743(0.101) 0.507(0.088) 0.446(0.079) 0.544(0.076)
+KM : metric rank 849/849; poles: max |Re| 1.26e-15 (all), 3.89e-16 (dipole-visible); spectrum cosine vs exact 0.4636; initial slope -1.400186 (exact -1.400186); |A + A^T|/|A| 2.2e-01
+     sticks:  0.924(0.498) 0.768(0.253) 0.745(0.249) 0.502(0.199) 0.610(0.099) 0.416(0.097)
+     G: static drift at the thermal state |A c0| = 7.20e-13 (|c0| 1.15e+02); non-antisymmetry of (B, L B)_m: 2.32e-01
+G  : metric rank 849/849; poles: max |Re| 1.31e-03 (all), 3.61e-16 (dipole-visible); spectrum cosine vs exact 0.4382; initial slope -1.400507 (exact -1.400186); |A + A^T|/|A| 2.5e-01
+     sticks:  0.918(0.574) 0.494(0.311) 0.763(0.161) 0.607(0.144) 0.716(0.139) 0.708(0.096)
+     Ga: static drift at the thermal state |A c0| = 4.41e+01 (|c0| 1.15e+02); non-antisymmetry of (B, L B)_m: 0.00e+00
+Ga : metric rank 849/849; poles: max |Re| 1.67e-15 (all), 6.20e-16 (dipole-visible); spectrum cosine vs exact 0.4875; initial slope -1.197943 (exact -1.400186); |A + A^T|/|A| 2.7e-01
+     sticks:  0.931(0.470) 0.505(0.224) 0.768(0.124) 0.732(0.112) 0.615(0.109) 0.713(0.096)
+HS : metric rank 849/849; poles: max |Re| 1.19e-15 (all), 2.50e-16 (dipole-visible); spectrum cosine vs exact 0.4647; initial slope -1.400336 (exact -1.400186); |A + A^T|/|A| 2.3e-16
+     sticks:  0.878(0.635) 0.555(0.385) 0.803(0.200) 0.670(0.168) 0.387(0.157) 0.814(0.121)
+first-order readout at the thermal state: |dgamma_1| 0.0835  |dgamma_2|/|lambda_2| 1.145  E error -0.35467  dipole error +0.00916  min eig D/Q/G [-0.00199  0.00191  0.03111] (exact [0.01477 0.0256  0.03462])
+dim V_2 = 849; H in V_2 to 6.6e-12
+beta 2, g 0.3: mu = -1.13223; <N> = 4.000000; E = -6.576090
+exact sticks (frequency Ha (amplitude per unit kick)):  0.685(0.234) 0.733(0.142) 0.505(0.130) 0.516(0.113) 0.680(0.113) 0.698(0.088)
+KM : metric rank 849/849; poles: max |Re| 1.24e-15 (all), 3.37e-16 (dipole-visible); spectrum cosine vs exact 0.8790; initial slope -1.353828 (exact -1.353828); |A + A^T|/|A| 6.7e-02
+     sticks:  0.723(0.585) 0.662(0.306) 0.548(0.287) 0.678(0.239) 0.490(0.232) 0.513(0.131)
+     G: static drift at the thermal state |A c0| = 2.44e-13 (|c0| 4.07e+01); non-antisymmetry of (B, L B)_m: 6.44e-02
+G  : metric rank 849/849; poles: max |Re| 1.28e-15 (all), 4.02e-16 (dipole-visible); spectrum cosine vs exact 0.8653; initial slope -1.353847 (exact -1.353828); |A + A^T|/|A| 7.0e-02
+     sticks:  0.723(0.597) 0.661(0.327) 0.548(0.302) 0.490(0.228) 0.679(0.207) 0.517(0.144)
+     Ga: static drift at the thermal state |A c0| = 4.68e+00 (|c0| 4.07e+01); non-antisymmetry of (B, L B)_m: 0.00e+00
+Ga : metric rank 849/849; poles: max |Re| 1.39e-15 (all), 3.05e-16 (dipole-visible); spectrum cosine vs exact 0.8766; initial slope -1.288552 (exact -1.353828); |A + A^T|/|A| 6.4e-02
+     sticks:  0.724(0.567) 0.662(0.299) 0.549(0.283) 0.490(0.209) 0.679(0.203) 0.517(0.123)
+HS : metric rank 849/849; poles: max |Re| 1.29e-15 (all), 2.22e-16 (dipole-visible); spectrum cosine vs exact 0.6702; initial slope -1.353891 (exact -1.353828); |A + A^T|/|A| 3.7e-16
+     sticks:  0.710(0.830) 0.536(0.568) 0.481(0.260) 0.646(0.230) 0.682(0.139) 0.277(0.080)
+first-order readout at the thermal state: |dgamma_1| 0.0114  |dgamma_2|/|lambda_2| 0.412  E error -0.03022  dipole error +0.00077  min eig D/Q/G [0.01925 0.02827 0.03634] (exact [0.02285 0.03252 0.03649])
+dim V_2 = 849; H in V_2 to 6.0e-12
+beta 10, g 1: mu = 0.04852; <N> = 4.000000; E = -5.230872
+exact sticks (frequency Ha (amplitude per unit kick)):  0.820(0.770) 0.381(0.318) 0.439(0.122) 0.507(0.066) 0.743(0.053) 0.544(0.050)
+KM : metric rank 849/849; poles: max |Re| 4.83e-15 (all), 1.59e-15 (dipole-visible); spectrum cosine vs exact 0.9410; initial slope -1.129031 (exact -1.129031); |A + A^T|/|A| 1.2e+00
+     sticks:  0.815(0.743) 0.379(0.320) 0.442(0.120) 0.533(0.087) 1.479(0.049) 0.927(0.045)
+     G: static drift at the thermal state |A c0| = 2.05e-07 (|c0| 5.48e+02); non-antisymmetry of (B, L B)_m: 8.47e-01
+G  : metric rank 849/849; poles: max |Re| 7.61e-02 (all), 4.22e-02 (dipole-visible); spectrum cosine vs exact 0.7246; initial slope -1.130150 (exact -1.129031); |A + A^T|/|A| 4.7e-01
+     sticks:  0.257(0.363) 0.825(0.330) 0.823(0.280) 0.544(0.239) 0.421(0.158) 1.489(0.095)
+     Ga: static drift at the thermal state |A c0| = 5.32e+03 (|c0| 5.48e+02); non-antisymmetry of (B, L B)_m: 0.00e+00
+Ga : metric rank 849/849; poles: max |Re| 2.52e-09 (all), 6.02e-10 (dipole-visible); spectrum cosine vs exact 0.1787; initial slope -6.022311 (exact -1.129031); |A + A^T|/|A| 1.4e+00
+     sticks:  120.952(0.500) 0.330(0.464) 1.020(0.389) 0.731(0.354) 0.547(0.343) 4.193(0.343)
+HS : metric rank 849/849; poles: max |Re| 1.19e-15 (all), 2.78e-16 (dipole-visible); spectrum cosine vs exact 0.3508; initial slope -1.119451 (exact -1.129031); |A + A^T|/|A| 2.3e-16
+     sticks:  0.294(0.374) 0.555(0.279) 0.878(0.239) 0.670(0.188) 0.803(0.177) 0.442(0.118)
+first-order readout at the thermal state: |dgamma_1| 0.3168  |dgamma_2|/|lambda_2| 2.186  E error -0.06866  dipole error +0.03345  min eig D/Q/G [-0.01163 -0.01129 -0.01076] (exact [3.0e-05 4.0e-05 1.1e-04])
+dim V_2 = 849; H in V_2 to 6.6e-12
+beta 10, g 0.3: mu = -1.16234; <N> = 4.000000; E = -7.285297
+exact sticks (frequency Ha (amplitude per unit kick)):  0.685(0.400) 0.293(0.362) 0.516(0.319) 0.680(0.283) 0.505(0.164) 0.529(0.084)
+KM : metric rank 849/849; poles: max |Re| 3.07e-13 (all), 1.96e-15 (dipole-visible); spectrum cosine vs exact 0.9967; initial slope -1.118512 (exact -1.118512); |A + A^T|/|A| 8.7e-01
+     sticks:  0.682(0.668) 0.292(0.394) 0.507(0.263) 0.520(0.227) 0.527(0.091) 0.729(0.085)
+     G: static drift at the thermal state |A c0| = 8.39e-09 (|c0| 1.89e+02); non-antisymmetry of (B, L B)_m: 2.36e-01
+G  : metric rank 849/849; poles: max |Re| 9.01e-04 (all), 9.01e-04 (dipole-visible); spectrum cosine vs exact 0.9799; initial slope -1.118533 (exact -1.118512); |A + A^T|/|A| 1.3e-01
+     sticks:  0.682(0.547) 0.287(0.305) 0.509(0.229) 0.519(0.226) 0.282(0.125) 0.692(0.091)
+     Ga: static drift at the thermal state |A c0| = 1.56e+02 (|c0| 1.89e+02); non-antisymmetry of (B, L B)_m: 0.00e+00
+Ga : metric rank 849/849; poles: max |Re| 4.59e-12 (all), 4.14e-13 (dipole-visible); spectrum cosine vs exact 0.4093; initial slope -1.660143 (exact -1.118512); |A + A^T|/|A| 1.4e+00
+     sticks:  0.725(0.349) 0.534(0.248) 0.546(0.240) 0.305(0.197) 0.286(0.190) 0.632(0.107)
+HS : metric rank 849/849; poles: max |Re| 1.33e-15 (all), 2.08e-16 (dipole-visible); spectrum cosine vs exact 0.5075; initial slope -1.117729 (exact -1.118512); |A + A^T|/|A| 3.7e-16
+     sticks:  0.277(0.559) 0.710(0.457) 0.536(0.389) 0.481(0.258) 0.646(0.212) 0.682(0.104)
+first-order readout at the thermal state: |dgamma_1| 0.0704  |dgamma_2|/|lambda_2| 1.466  E error -0.02865  dipole error +0.00552  min eig D/Q/G [-0.00541 -0.00602 -0.00115] (exact [0. 0. 0.])
